@@ -2,18 +2,18 @@
 /**
  * State of a full scan: start, pause, resume, cancel and progress.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
-use SeekFix\Data\LinkRepository;
+use Silkrix\Data\LinkRepository;
 
 /**
  * Runs a full scan in short steps: first extraction, then checking.
  *
  * Each step does as much as fits in its time budget and saves its cursor in
- * the seekfix_scan_state option (no autoload). The admin screen asks for a
+ * the silkrix_scan_state option (no autoload). The admin screen asks for a
  * step every few seconds while it is open, so a scan finishes even when
  * WP-Cron does not run. Otherwise Scheduler runs the steps with WP-Cron.
  */
@@ -22,12 +22,12 @@ class ScanController {
 	/**
 	 * Option holding the scan state.
 	 */
-	const OPTION = 'seekfix_scan_state';
+	const OPTION = 'silkrix_scan_state';
 
 	/**
 	 * Option used as a lock so that two steps never run at once.
 	 */
-	const LOCK = 'seekfix_scan_lock';
+	const LOCK = 'silkrix_scan_lock';
 
 	/**
 	 * Seconds a lock is honored, in case a step dies without releasing it.
@@ -247,7 +247,7 @@ class ScanController {
 			 *
 			 * @param array<string, mixed> $progress Progress, as progress() returns it.
 			 */
-			do_action( 'seekfix_scan_finished', $this->progress() );
+			do_action( 'silkrix_scan_finished', $this->progress() );
 		}
 
 		return $this->progress();

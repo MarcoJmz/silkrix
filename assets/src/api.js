@@ -1,10 +1,10 @@
 /**
- * Calls to the seekfix/v1 REST API.
+ * Calls to the silkrix/v1 REST API.
  */
 import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
 
-const BASE = '/seekfix/v1';
+const BASE = '/silkrix/v1';
 
 const post = ( path, data = {} ) =>
 	apiFetch( { path: BASE + path, method: 'POST', data } );

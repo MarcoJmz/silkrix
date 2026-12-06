@@ -2,13 +2,13 @@
 /**
  * Content edits for broken links: unlink, remove button, replace URL.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
-use SeekFix\Html\BlockScanner;
-use SeekFix\Html\TagLocator;
+use Silkrix\Html\BlockScanner;
+use Silkrix\Html\TagLocator;
 use WP_Error;
 
 /**
@@ -47,15 +47,15 @@ class BlockEditor {
 
 		if ( null !== $block && 'core/button' === $block['name'] ) {
 			return new WP_Error(
-				'seekfix_unlink_button',
-				__( 'This link is a button. Remove the button instead of the link.', 'seekfix' )
+				'silkrix_unlink_button',
+				__( 'This link is a button. Remove the button instead of the link.', 'silkrix' )
 			);
 		}
 
 		if ( ! $locator->seek_matching_closer() ) {
 			return new WP_Error(
-				'seekfix_unclosed_link',
-				__( 'The link has no closing tag, so it cannot be removed safely. Open the editor to fix it.', 'seekfix' )
+				'silkrix_unclosed_link',
+				__( 'The link has no closing tag, so it cannot be removed safely. Open the editor to fix it.', 'silkrix' )
 			);
 		}
 
@@ -101,8 +101,8 @@ class BlockEditor {
 
 		if ( null === $index || 'core/button' !== $blocks[ $index ]['name'] ) {
 			return new WP_Error(
-				'seekfix_not_a_button',
-				__( 'This link is not inside a button block.', 'seekfix' )
+				'silkrix_not_a_button',
+				__( 'This link is not inside a button block.', 'silkrix' )
 			);
 		}
 
@@ -136,8 +136,8 @@ class BlockEditor {
 
 		if ( '' === $new_url ) {
 			return new WP_Error(
-				'seekfix_invalid_url',
-				__( 'The new URL is not valid.', 'seekfix' )
+				'silkrix_invalid_url',
+				__( 'The new URL is not valid.', 'silkrix' )
 			);
 		}
 
@@ -362,8 +362,8 @@ class BlockEditor {
 	 */
 	private function not_found() {
 		return new WP_Error(
-			'seekfix_link_not_found',
-			__( 'The link is no longer in the content. Scan the post again.', 'seekfix' )
+			'silkrix_link_not_found',
+			__( 'The link is no longer in the content. Scan the post again.', 'silkrix' )
 		);
 	}
 }

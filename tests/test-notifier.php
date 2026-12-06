@@ -2,18 +2,18 @@
 /**
  * Tests for Notifier.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\Checker;
-use SeekFix\Data\LinkRepository;
-use SeekFix\HostRules;
-use SeekFix\Installer;
-use SeekFix\InternalResolver;
-use SeekFix\Notifier;
-use SeekFix\Plugin;
-use SeekFix\ScanController;
-use SeekFix\Settings;
+use Silkrix\Checker;
+use Silkrix\Data\LinkRepository;
+use Silkrix\HostRules;
+use Silkrix\Installer;
+use Silkrix\InternalResolver;
+use Silkrix\Notifier;
+use Silkrix\Plugin;
+use Silkrix\ScanController;
+use Silkrix\Settings;
 
 /**
  * The broken link e-mail: when it is sent, to whom, and that each URL goes once.
@@ -139,7 +139,7 @@ class NotifierTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'https://example.test/gone', $sent[0]['body'] );
 		$this->assertStringContainsString( 'HTTP 404', $sent[0]['body'] );
 		$this->assertStringContainsString( 'In: Hello world', $sent[0]['body'] );
-		$this->assertStringContainsString( 'tools.php?page=seekfix&tab=links', $sent[0]['body'] );
+		$this->assertStringContainsString( 'tools.php?page=silkrix&tab=links', $sent[0]['body'] );
 	}
 
 	/**
@@ -254,9 +254,9 @@ class NotifierTest extends WP_UnitTestCase {
 			return $email;
 		};
 
-		add_filter( 'seekfix_notification_email', $skip );
+		add_filter( 'silkrix_notification_email', $skip );
 		$this->assertSame( 0, ( new Notifier() )->send() );
-		remove_filter( 'seekfix_notification_email', $skip );
+		remove_filter( 'silkrix_notification_email', $skip );
 
 		$this->assertCount( 0, $this->sent() );
 		$this->assertSame( 1, ( new Notifier() )->send() );
@@ -269,9 +269,9 @@ class NotifierTest extends WP_UnitTestCase {
 		$this->enable();
 		self::factory()->post->create( array( 'post_content' => '<p><a href="https://example.test/gone">gone</a></p>' ) );
 
-		$clock   = new SeekFix_Test_Clock( time() + 5 );
+		$clock   = new Silkrix_Test_Clock( time() + 5 );
 		$checker = new Checker(
-			new SeekFix_Test_Http_Client( array( 'https://example.test/gone' => SeekFix_Test_Http_Client::response( 404 ) ) ),
+			new Silkrix_Test_Http_Client( array( 'https://example.test/gone' => Silkrix_Test_Http_Client::response( 404 ) ) ),
 			$this->links,
 			new InternalResolver(),
 			new HostRules( array() ),

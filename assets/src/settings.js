@@ -22,7 +22,7 @@ import { api } from './api';
 import Intro from './help';
 import { useNotify } from './notices';
 
-const { postTypes = [], adminEmail = '' } = window.seekfixAdmin || {};
+const { postTypes = [], adminEmail = '' } = window.silkrixAdmin || {};
 
 const toLines = ( list ) => ( list || [] ).join( '\n' );
 const fromLines = ( text ) =>
@@ -91,7 +91,7 @@ export default function SettingsTab() {
 				notify(
 					__(
 						'Settings saved. They apply from the next scan.',
-						'seekfix'
+						'silkrix'
 					)
 				);
 
@@ -99,7 +99,7 @@ export default function SettingsTab() {
 					notify(
 						__(
 							'Some e-mail addresses were not valid and were removed.',
-							'seekfix'
+							'silkrix'
 						)
 					);
 				}
@@ -115,37 +115,37 @@ export default function SettingsTab() {
 				setConfirmReset( false );
 				notify(
 					__(
-						'All SeekFix data was deleted. Posts were not changed.',
-						'seekfix'
+						'All Silkrix data was deleted. Posts were not changed.',
+						'silkrix'
 					)
 				);
 			} )
 			.catch( ( error ) => notify( error.message, { status: 'error' } ) );
 
 	return (
-		<div className="seekfix-settings">
+		<div className="silkrix-settings">
 			<Intro>
 				<p>
 					{ __(
-						'Choose what SeekFix scans, when it scans on its own and who gets an e-mail about new broken links. Changes apply from the next scan.',
-						'seekfix'
+						'Choose what Silkrix scans, when it scans on its own and who gets an e-mail about new broken links. Changes apply from the next scan.',
+						'silkrix'
 					) }
 				</p>
 			</Intro>
 
 			<Card>
 				<CardHeader>
-					<h2>{ __( 'What to scan', 'seekfix' ) }</h2>
+					<h2>{ __( 'What to scan', 'silkrix' ) }</h2>
 				</CardHeader>
 				<CardBody>
-					<p className="seekfix-muted">
+					<p className="silkrix-muted">
 						{ __(
-							'SeekFix checks the links, buttons and images in the content of these types. Menus, widgets, comments and custom fields are not scanned.',
-							'seekfix'
+							'Silkrix checks the links, buttons and images in the content of these types. Menus, widgets, comments and custom fields are not scanned.',
+							'silkrix'
 						) }
 					</p>
 					<fieldset>
-						<legend>{ __( 'Content types', 'seekfix' ) }</legend>
+						<legend>{ __( 'Content types', 'silkrix' ) }</legend>
 						{ postTypes.map( ( type ) => (
 							<CheckboxControl
 								__nextHasNoMarginBottom
@@ -162,7 +162,7 @@ export default function SettingsTab() {
 						__nextHasNoMarginBottom
 						label={ __(
 							'Include drafts and posts pending review',
-							'seekfix'
+							'silkrix'
 						) }
 						checked={ settings.include_drafts }
 						onChange={ ( value ) =>
@@ -177,27 +177,27 @@ export default function SettingsTab() {
 
 			<Card>
 				<CardHeader>
-					<h2>{ __( 'Automatic scans', 'seekfix' ) }</h2>
+					<h2>{ __( 'Automatic scans', 'silkrix' ) }</h2>
 				</CardHeader>
 				<CardBody>
 					<SelectControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
-						label={ __( 'Scan all content', 'seekfix' ) }
+						label={ __( 'Scan all content', 'silkrix' ) }
 						help={ __(
 							'Scans start around 3:00 site time and run in the background with WP-Cron, which needs visits to the site or a server cron job.',
-							'seekfix'
+							'silkrix'
 						) }
 						value={ settings.schedule }
 						options={ [
-							{ value: 'off', label: __( 'Never', 'seekfix' ) },
+							{ value: 'off', label: __( 'Never', 'silkrix' ) },
 							{
 								value: 'daily',
-								label: __( 'Every day', 'seekfix' ),
+								label: __( 'Every day', 'silkrix' ),
 							},
 							{
 								value: 'weekly',
-								label: __( 'Every week', 'seekfix' ),
+								label: __( 'Every week', 'silkrix' ),
 							},
 						] }
 						onChange={ ( value ) =>
@@ -209,18 +209,18 @@ export default function SettingsTab() {
 
 			<Card>
 				<CardHeader>
-					<h2>{ __( 'E-mail', 'seekfix' ) }</h2>
+					<h2>{ __( 'E-mail', 'silkrix' ) }</h2>
 				</CardHeader>
 				<CardBody>
 					<ToggleControl
 						__nextHasNoMarginBottom
 						label={ __(
 							'E-mail me when a scan finds new broken links',
-							'seekfix'
+							'silkrix'
 						) }
 						help={ __(
 							'One e-mail per scan. Each link is reported once.',
-							'seekfix'
+							'silkrix'
 						) }
 						checked={ settings.email_enabled }
 						onChange={ ( value ) =>
@@ -233,12 +233,12 @@ export default function SettingsTab() {
 					{ settings.email_enabled && (
 						<TextareaControl
 							__nextHasNoMarginBottom
-							label={ __( 'Send to', 'seekfix' ) }
+							label={ __( 'Send to', 'silkrix' ) }
 							help={ sprintf(
 								/* translators: %s: the site's admin e-mail address. */
 								__(
 									'One address per line. Leave it empty to use the site admin address (%s).',
-									'seekfix'
+									'silkrix'
 								),
 								adminEmail
 							) }
@@ -252,7 +252,7 @@ export default function SettingsTab() {
 
 			<Card>
 				<CardHeader>
-					<h2>{ __( 'Fix history', 'seekfix' ) }</h2>
+					<h2>{ __( 'Fix history', 'silkrix' ) }</h2>
 				</CardHeader>
 				<CardBody>
 					<SelectControl
@@ -260,31 +260,31 @@ export default function SettingsTab() {
 						__next40pxDefaultSize
 						label={ __(
 							'Keep fixes in the History tab',
-							'seekfix'
+							'silkrix'
 						) }
 						help={ __(
-							'Older fixes are deleted once a day and can no longer be undone from SeekFix. The revisions WordPress saved before each fix stay with the post.',
-							'seekfix'
+							'Older fixes are deleted once a day and can no longer be undone from Silkrix. The revisions WordPress saved before each fix stay with the post.',
+							'silkrix'
 						) }
 						value={ String( settings.history_days ) }
 						options={ [
 							{
 								value: '30',
-								label: __( 'For 30 days', 'seekfix' ),
+								label: __( 'For 30 days', 'silkrix' ),
 							},
 							{
 								value: '90',
-								label: __( 'For 90 days', 'seekfix' ),
+								label: __( 'For 90 days', 'silkrix' ),
 							},
 							{
 								value: '180',
-								label: __( 'For 180 days', 'seekfix' ),
+								label: __( 'For 180 days', 'silkrix' ),
 							},
 							{
 								value: '365',
-								label: __( 'For 1 year', 'seekfix' ),
+								label: __( 'For 1 year', 'silkrix' ),
 							},
-							{ value: '0', label: __( 'Forever', 'seekfix' ) },
+							{ value: '0', label: __( 'Forever', 'silkrix' ) },
 						] }
 						onChange={ ( value ) =>
 							setSettings( {
@@ -298,15 +298,15 @@ export default function SettingsTab() {
 
 			<Card>
 				<CardHeader>
-					<h2>{ __( 'Domain rules', 'seekfix' ) }</h2>
+					<h2>{ __( 'Domain rules', 'silkrix' ) }</h2>
 				</CardHeader>
 				<CardBody>
 					<TextareaControl
 						__nextHasNoMarginBottom
-						label={ __( 'Always “cannot verify”', 'seekfix' ) }
+						label={ __( 'Always “cannot verify”', 'silkrix' ) }
 						help={ __(
 							'One domain per line. Sites that block automated checks. Subdomains are included.',
-							'seekfix'
+							'silkrix'
 						) }
 						value={ unverifiable }
 						onChange={ setUnverifiable }
@@ -314,10 +314,10 @@ export default function SettingsTab() {
 					/>
 					<TextareaControl
 						__nextHasNoMarginBottom
-						label={ __( 'Never check', 'seekfix' ) }
+						label={ __( 'Never check', 'silkrix' ) }
 						help={ __(
 							'One domain per line. Links to these domains are not checked or listed.',
-							'seekfix'
+							'silkrix'
 						) }
 						value={ exclude }
 						onChange={ setExclude }
@@ -333,19 +333,19 @@ export default function SettingsTab() {
 					disabled={ saving }
 					onClick={ save }
 				>
-					{ __( 'Save settings', 'seekfix' ) }
+					{ __( 'Save settings', 'silkrix' ) }
 				</Button>
 			</Flex>
 
-			<Card className="seekfix-danger">
+			<Card className="silkrix-danger">
 				<CardHeader>
-					<h2>{ __( 'Delete data', 'seekfix' ) }</h2>
+					<h2>{ __( 'Delete data', 'silkrix' ) }</h2>
 				</CardHeader>
 				<CardBody>
 					<p>
 						{ __(
-							'Deletes the scan results and the history of fixes. Your posts and their revisions are not changed, and settings are kept. Fixes made so far can no longer be undone from SeekFix.',
-							'seekfix'
+							'Deletes the scan results and the history of fixes. Your posts and their revisions are not changed, and settings are kept. Fixes made so far can no longer be undone from Silkrix.',
+							'silkrix'
 						) }
 					</p>
 					<Button
@@ -353,21 +353,21 @@ export default function SettingsTab() {
 						isDestructive
 						onClick={ () => setConfirmReset( true ) }
 					>
-						{ __( 'Delete all SeekFix data', 'seekfix' ) }
+						{ __( 'Delete all Silkrix data', 'silkrix' ) }
 					</Button>
 				</CardBody>
 			</Card>
 
 			{ confirmReset && (
 				<Modal
-					title={ __( 'Delete all SeekFix data?', 'seekfix' ) }
+					title={ __( 'Delete all Silkrix data?', 'silkrix' ) }
 					onRequestClose={ () => setConfirmReset( false ) }
 					size="small"
 				>
 					<p>
 						{ __(
 							'This cannot be undone. A new scan rebuilds the results.',
-							'seekfix'
+							'silkrix'
 						) }
 					</p>
 					<Flex justify="flex-end" gap={ 2 }>
@@ -375,14 +375,14 @@ export default function SettingsTab() {
 							variant="tertiary"
 							onClick={ () => setConfirmReset( false ) }
 						>
-							{ __( 'Cancel', 'seekfix' ) }
+							{ __( 'Cancel', 'silkrix' ) }
 						</Button>
 						<Button
 							variant="primary"
 							isDestructive
 							onClick={ reset }
 						>
-							{ __( 'Delete', 'seekfix' ) }
+							{ __( 'Delete', 'silkrix' ) }
 						</Button>
 					</Flex>
 				</Modal>

@@ -2,29 +2,29 @@
 /**
  * REST API for the admin screen.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix\Rest;
+namespace Silkrix\Rest;
 
-use SeekFix\Admin\AdminPage;
-use SeekFix\Checker;
-use SeekFix\Data\ActionRepository;
-use SeekFix\Data\LinkRepository;
-use SeekFix\Data\ReportQuery;
-use SeekFix\FixService;
-use SeekFix\Installer;
-use SeekFix\ScanController;
-use SeekFix\Scheduler;
-use SeekFix\Settings;
-use SeekFix\UndoService;
+use Silkrix\Admin\AdminPage;
+use Silkrix\Checker;
+use Silkrix\Data\ActionRepository;
+use Silkrix\Data\LinkRepository;
+use Silkrix\Data\ReportQuery;
+use Silkrix\FixService;
+use Silkrix\Installer;
+use Silkrix\ScanController;
+use Silkrix\Scheduler;
+use Silkrix\Settings;
+use Silkrix\UndoService;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
 
 /**
- * Routes under seekfix/v1. Every route checks a capability in its
+ * Routes under silkrix/v1. Every route checks a capability in its
  * permission_callback and uses the standard wp_rest nonce; fixes and undo
  * also check edit_post on each post (in FixService and UndoService).
  */
@@ -33,7 +33,7 @@ class Controller {
 	/**
 	 * Namespace.
 	 */
-	const NAMESPACE = 'seekfix/v1';
+	const NAMESPACE = 'silkrix/v1';
 
 	/**
 	 * Maximum rows in a CSV export.
@@ -442,7 +442,7 @@ class Controller {
 
 		$response = new WP_REST_Response( $csv );
 		$response->header( 'Content-Type', 'text/csv; charset=utf-8' );
-		$response->header( 'Content-Disposition', 'attachment; filename="seekfix-' . gmdate( 'Y-m-d' ) . '.csv"' );
+		$response->header( 'Content-Disposition', 'attachment; filename="silkrix-' . gmdate( 'Y-m-d' ) . '.csv"' );
 
 		return $response;
 	}
@@ -601,7 +601,7 @@ class Controller {
 	/**
 	 * Formats the URL columns shared by every row.
 	 *
-	 * @param object $row Row with seekfix_links columns.
+	 * @param object $row Row with silkrix_links columns.
 	 * @return array<string, mixed>
 	 */
 	private function format_link( $row ) {
@@ -739,7 +739,7 @@ class Controller {
 	 * @return WP_Error
 	 */
 	private function link_not_found() {
-		return new WP_Error( 'seekfix_link_not_in_list', __( 'This URL is no longer in the SeekFix list.', 'seekfix' ), array( 'status' => 404 ) );
+		return new WP_Error( 'silkrix_link_not_in_list', __( 'This URL is no longer in the Silkrix list.', 'silkrix' ), array( 'status' => 404 ) );
 	}
 
 	/**

@@ -2,17 +2,17 @@
 /**
  * Response classification and the confirmation rule.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
 /**
  * Turns an HTTP result into a link status, and decides when a failure is confirmed.
  *
  * Pure logic: no requests and no database. The Checker gathers a result,
  * classify() names what kind of answer it is, and apply() computes the new
- * row for seekfix_links from the old row, that answer and the current time.
+ * row for silkrix_links from the old row, that answer and the current time.
  *
  * Kinds of answer:
  * - ok:        2xx with no redirect.
@@ -71,7 +71,7 @@ class ResponseClassifier {
 	/**
 	 * Error codes that mean the URL cannot be verified.
 	 */
-	const BLOCKED_ERRORS = array( 'waf', 'private_host', 'host_rule' );
+	const BLOCKED_ERRORS = array( 'waf', 'private_host', 'host_rule', 'no_curl' );
 
 	/**
 	 * Classifies a fetch result.
@@ -116,7 +116,7 @@ class ResponseClassifier {
 	/**
 	 * Computes the new state of a link row after a check.
 	 *
-	 * @param object|array $link   Current row of seekfix_links.
+	 * @param object|array $link   Current row of silkrix_links.
 	 * @param string       $kind   Kind from classify().
 	 * @param array        $result Fetch result (`code`, `error`, `chain`, `final_url`, `ssl_invalid`).
 	 * @param int          $now    Current Unix time.
@@ -228,7 +228,7 @@ class ResponseClassifier {
 	 *
 	 * Confirmation retries use GET and a different User-Agent.
 	 *
-	 * @param object|array $link Row of seekfix_links.
+	 * @param object|array $link Row of silkrix_links.
 	 * @return bool
 	 */
 	public static function is_confirming( $link ) {

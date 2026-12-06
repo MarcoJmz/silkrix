@@ -2,17 +2,17 @@
 /**
  * Tests for FixService, UndoService and PostWriter.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\Checker;
-use SeekFix\Data\ActionRepository;
-use SeekFix\Data\InstanceRepository;
-use SeekFix\Data\LinkRepository;
-use SeekFix\FixService;
-use SeekFix\HostRules;
-use SeekFix\InternalResolver;
-use SeekFix\UndoService;
+use Silkrix\Checker;
+use Silkrix\Data\ActionRepository;
+use Silkrix\Data\InstanceRepository;
+use Silkrix\Data\LinkRepository;
+use Silkrix\FixService;
+use Silkrix\HostRules;
+use Silkrix\InternalResolver;
+use Silkrix\UndoService;
 
 /**
  * Fixes go through wp_update_post() and change only the link's bytes.
@@ -146,8 +146,8 @@ class FixServiceTest extends WP_UnitTestCase {
 	 * @return FixService
 	 */
 	private function service( array $working = array() ) {
-		$client = new SeekFix_Test_Fallback_Client( $working );
-		$clock  = new SeekFix_Test_Clock( time() + 5 );
+		$client = new Silkrix_Test_Fallback_Client( $working );
+		$clock  = new Silkrix_Test_Clock( time() + 5 );
 
 		$checker = new Checker( $client, $this->links, new InternalResolver(), new HostRules( array() ), array( $clock, 'now' ), array( $clock, 'sleep' ) );
 
@@ -207,7 +207,7 @@ class FixServiceTest extends WP_UnitTestCase {
 
 		$again = $undo->undo( $result['action_id'] );
 		$this->assertWPError( $again );
-		$this->assertSame( 'seekfix_already_undone', $again->get_error_code() );
+		$this->assertSame( 'silkrix_already_undone', $again->get_error_code() );
 	}
 
 	/**
@@ -222,7 +222,7 @@ class FixServiceTest extends WP_UnitTestCase {
 		$result = $service->fix_instance( (int) $instance->id, FixService::UNLINK );
 
 		$this->assertWPError( $result );
-		$this->assertSame( 'seekfix_link_works', $result->get_error_code() );
+		$this->assertSame( 'silkrix_link_works', $result->get_error_code() );
 		$this->assertSame( $original, $this->content( $post_id ) );
 		$this->assertSame( 'ok', $this->links->get( (int) $instance->link_id )->status );
 
@@ -244,7 +244,7 @@ class FixServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 'button', $instance->element );
 
 		$refused = $service->fix_instance( (int) $instance->id, FixService::UNLINK );
-		$this->assertSame( 'seekfix_action_not_allowed', $refused->get_error_code() );
+		$this->assertSame( 'silkrix_action_not_allowed', $refused->get_error_code() );
 
 		$this->assertIsArray( $service->fix_instance( (int) $instance->id, FixService::REMOVE_BUTTON ) );
 
@@ -252,7 +252,7 @@ class FixServiceTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'example.test/roto', $content );
 		$this->assertStringContainsString( 'example.test/ok', $content );
 		// Saving adds nothing: the stored content is exactly what BlockEditor produced.
-		$this->assertSame( ( new SeekFix\BlockEditor() )->remove_button( $original, 'https://example.test/roto', 1 ), $content );
+		$this->assertSame( ( new Silkrix\BlockEditor() )->remove_button( $original, 'https://example.test/roto', 1 ), $content );
 	}
 
 	/**
@@ -280,18 +280,18 @@ class FixServiceTest extends WP_UnitTestCase {
 		$instance = $this->instance( $post_id, 'https://example.test/viejo' );
 		$service  = $this->service();
 
-		$this->assertSame( 'seekfix_invalid_action', $service->fix_instance( (int) $instance->id, 'delete' )->get_error_code() );
-		$this->assertSame( 'seekfix_invalid_url', $service->fix_instance( (int) $instance->id, FixService::REPLACE_URL, array( 'new_url' => 'javascript:alert(1)' ) )->get_error_code() );
-		$this->assertSame( 'seekfix_no_final_url', $service->fix_instance( (int) $instance->id, FixService::USE_FINAL_URL )->get_error_code() );
-		$this->assertSame( 'seekfix_instance_not_found', $service->fix_instance( 999999, FixService::UNLINK )->get_error_code() );
+		$this->assertSame( 'silkrix_invalid_action', $service->fix_instance( (int) $instance->id, 'delete' )->get_error_code() );
+		$this->assertSame( 'silkrix_invalid_url', $service->fix_instance( (int) $instance->id, FixService::REPLACE_URL, array( 'new_url' => 'javascript:alert(1)' ) )->get_error_code() );
+		$this->assertSame( 'silkrix_no_final_url', $service->fix_instance( (int) $instance->id, FixService::USE_FINAL_URL )->get_error_code() );
+		$this->assertSame( 'silkrix_instance_not_found', $service->fix_instance( 999999, FixService::UNLINK )->get_error_code() );
 
 		$same_id = $this->post( '<p><a href="https://example.test/same">x</a></p>' );
 		$same    = $this->instance( $same_id, 'https://example.test/same' );
-		$this->assertSame( 'seekfix_no_change', $service->fix_instance( (int) $same->id, FixService::REPLACE_URL, array( 'new_url' => 'https://example.test/same' ) )->get_error_code() );
+		$this->assertSame( 'silkrix_no_change', $service->fix_instance( (int) $same->id, FixService::REPLACE_URL, array( 'new_url' => 'https://example.test/same' ) )->get_error_code() );
 
 		$unclosed = $this->instance( $post_id, 'https://example.test/abierto' );
 		$error    = $service->fix_instance( (int) $unclosed->id, FixService::UNLINK );
-		$this->assertSame( 'seekfix_unclosed_link', $error->get_error_code() );
+		$this->assertSame( 'silkrix_unclosed_link', $error->get_error_code() );
 		$this->assertSame( array( 'status' => 409 ), $error->get_error_data() );
 	}
 
@@ -334,7 +334,7 @@ class FixServiceTest extends WP_UnitTestCase {
 		$this->assertSame( '<p>New intro.</p><p>B</p>', $this->content( $post_id ) );
 
 		$error = $service->fix_instance( (int) $gone->id, FixService::UNLINK );
-		$this->assertSame( 'seekfix_instance_not_found', $error->get_error_code() );
+		$this->assertSame( 'silkrix_instance_not_found', $error->get_error_code() );
 	}
 
 	/**
@@ -351,7 +351,7 @@ class FixServiceTest extends WP_UnitTestCase {
 
 		$error = $this->service()->fix_instance( (int) $instance->id, FixService::UNLINK );
 
-		$this->assertSame( 'seekfix_link_not_found', $error->get_error_code() );
+		$this->assertSame( 'silkrix_link_not_found', $error->get_error_code() );
 		$this->assertSame( '<p>A</p>', $this->content( $post_id ) );
 	}
 
@@ -364,7 +364,7 @@ class FixServiceTest extends WP_UnitTestCase {
 		$service  = $this->service();
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
-		$this->assertSame( 'seekfix_forbidden', $service->fix_instance( (int) $instance->id, FixService::UNLINK )->get_error_code() );
+		$this->assertSame( 'silkrix_forbidden', $service->fix_instance( (int) $instance->id, FixService::UNLINK )->get_error_code() );
 
 		$editor = self::factory()->user->create(
 			array(
@@ -376,7 +376,7 @@ class FixServiceTest extends WP_UnitTestCase {
 		wp_set_current_user( $this->admin );
 
 		$locked = $service->fix_instance( (int) $instance->id, FixService::UNLINK );
-		$this->assertSame( 'seekfix_post_locked', $locked->get_error_code() );
+		$this->assertSame( 'silkrix_post_locked', $locked->get_error_code() );
 		$this->assertStringContainsString( 'Ana', $locked->get_error_message() );
 		$this->assertSame( '<p><a href="https://example.test/a">A</a></p>', $this->content( $post_id ) );
 	}
@@ -405,7 +405,7 @@ class FixServiceTest extends WP_UnitTestCase {
 		);
 
 		$refused = $service->fix_link( (int) $link->id, FixService::UNLINK, array( 'expected' => 1 ) );
-		$this->assertSame( 'seekfix_count_changed', $refused->get_error_code() );
+		$this->assertSame( 'silkrix_count_changed', $refused->get_error_code() );
 
 		$summary = $service->fix_link( (int) $link->id, FixService::UNLINK, array( 'expected' => 2 ) );
 
@@ -417,8 +417,8 @@ class FixServiceTest extends WP_UnitTestCase {
 		$this->assertSame( "<p><a href=\"{$url}\">tres</a></p>", $this->content( $theirs ) );
 
 		$skipped = wp_list_pluck( $summary['skipped'], 'code', 'post_id' );
-		$this->assertSame( 'seekfix_forbidden', $skipped[ $theirs ] );
-		$this->assertSame( 'seekfix_action_not_allowed', $skipped[ $button ] );
+		$this->assertSame( 'silkrix_forbidden', $skipped[ $theirs ] );
+		$this->assertSame( 'silkrix_action_not_allowed', $skipped[ $button ] );
 		$this->assertSame( $this->fixture( 'buttons.html' ), $this->content( $button ) );
 	}
 
@@ -471,7 +471,7 @@ class FixServiceTest extends WP_UnitTestCase {
 
 		$error = ( new UndoService() )->undo( $result['action_id'] );
 
-		$this->assertSame( 'seekfix_post_changed', $error->get_error_code() );
+		$this->assertSame( 'silkrix_post_changed', $error->get_error_code() );
 		$this->assertStringContainsString( 'revision.php?revision=', $error->get_error_data()['revisions_url'] );
 		$this->assertSame( '<p>A, edited</p>', $this->content( $post_id ) );
 	}
@@ -513,7 +513,7 @@ class FixServiceTest extends WP_UnitTestCase {
 		kses_init();
 
 		$error = $service->fix_instance( (int) $instance->id, FixService::UNLINK );
-		$this->assertSame( 'seekfix_content_filtered', $error->get_error_code() );
+		$this->assertSame( 'silkrix_content_filtered', $error->get_error_code() );
 		$this->assertSame( $original, $this->content( $post_id ) );
 
 		$this->assertIsArray( $service->fix_instance( (int) $clean->id, FixService::UNLINK ) );

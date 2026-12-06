@@ -2,13 +2,13 @@
 /**
  * Tests for PostIndexer, the repositories and the Installer.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\Data\InstanceRepository;
-use SeekFix\Data\LinkRepository;
-use SeekFix\Installer;
-use SeekFix\Plugin;
+use Silkrix\Data\InstanceRepository;
+use Silkrix\Data\LinkRepository;
+use Silkrix\Installer;
+use Silkrix\Plugin;
 
 /**
  * Indexing posts into the plugin tables.
@@ -176,16 +176,16 @@ class PostIndexerTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( array(), $this->stored_hrefs( $draft ) );
 
-		register_post_type( 'seekfix_private', array( 'public' => false ) );
+		register_post_type( 'silkrix_private', array( 'public' => false ) );
 		$hidden = self::factory()->post->create(
 			array(
-				'post_type'    => 'seekfix_private',
+				'post_type'    => 'silkrix_private',
 				'post_content' => '<a href="https://example.test/oculto">o</a>',
 			)
 		);
 		$this->assertSame( array(), $this->stored_hrefs( $hidden ) );
 
-		update_option( 'seekfix_settings', array( 'include_drafts' => true ), false );
+		update_option( 'silkrix_settings', array( 'include_drafts' => true ), false );
 		Plugin::indexer()->index_post( $draft );
 		$this->assertSame( array( 'https://example.test/borrador' ), $this->stored_hrefs( $draft ) );
 	}
@@ -214,17 +214,17 @@ class PostIndexerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The seekfix_skip_url filter keeps URLs out of the tables.
+	 * The silkrix_skip_url filter keeps URLs out of the tables.
 	 */
 	public function test_skip_url_filter() {
 		$skip = static function ( $skip, $url ) {
 			return $skip || false !== strpos( $url, 'excluido' );
 		};
-		add_filter( 'seekfix_skip_url', $skip, 10, 2 );
+		add_filter( 'silkrix_skip_url', $skip, 10, 2 );
 
 		$post_id = self::factory()->post->create( array( 'post_content' => '<a href="https://excluido.test/">x</a><a href="https://example.test/">y</a>' ) );
 
-		remove_filter( 'seekfix_skip_url', $skip, 10 );
+		remove_filter( 'silkrix_skip_url', $skip, 10 );
 
 		$this->assertSame( array( 'https://example.test/' ), $this->stored_hrefs( $post_id ) );
 	}

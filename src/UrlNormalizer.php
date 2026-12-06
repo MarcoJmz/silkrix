@@ -2,10 +2,10 @@
 /**
  * URL resolution and normalization.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
 /**
  * Turns a raw href or src into the normalized absolute URL that is checked.

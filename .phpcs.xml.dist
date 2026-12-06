@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
-<ruleset name="SeekFix">
+<ruleset name="Silkrix">
 	<description>Generally-applicable sniffs for WordPress plugins.</description>
 
 	<!-- What to scan -->
-	<file>seekfix.php</file>
+	<file>silkrix.php</file>
 	<file>uninstall.php</file>
 	<file>src</file>
 	<file>tests</file>
@@ -36,7 +36,7 @@
 		<properties>
 			<!-- Value: replace the function, class, and variable prefixes used. Separate multiple prefixes with a comma. -->
 			<property name="prefixes" type="array">
-				<element value="seekfix"/>
+				<element value="silkrix"/>
 			</property>
 		</properties>
 	</rule>
@@ -44,7 +44,7 @@
 		<properties>
 			<!-- Value: replace the text domain used. -->
 			<property name="text_domain" type="array">
-				<element value="seekfix"/>
+				<element value="silkrix"/>
 			</property>
 		</properties>
 	</rule>

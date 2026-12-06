@@ -9,7 +9,7 @@
  * (translations), hooks (used by i18n), api-fetch (REST nonce) and date (site
  * timezone; dataviews only calls date, dateI18n, getDate and getSettings).
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );

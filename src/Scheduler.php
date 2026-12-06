@@ -2,10 +2,10 @@
 /**
  * Scheduled scans and background scan steps with WP-Cron.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
 /**
  * Starts a full scan on the schedule from the settings, and runs the steps
@@ -25,17 +25,17 @@ class Scheduler {
 	/**
 	 * Recurring event that starts a scheduled scan.
 	 */
-	const SCAN_HOOK = 'seekfix_scheduled_scan';
+	const SCAN_HOOK = 'silkrix_scheduled_scan';
 
 	/**
 	 * Single event that runs one scan step.
 	 */
-	const STEP_HOOK = 'seekfix_scan_step';
+	const STEP_HOOK = 'silkrix_scan_step';
 
 	/**
 	 * Daily event that deletes old fix history.
 	 */
-	const CLEANUP_HOOK = 'seekfix_cleanup_history';
+	const CLEANUP_HOOK = 'silkrix_cleanup_history';
 
 	/**
 	 * Seconds between background steps. WP-Cron runs at most about once a
@@ -86,7 +86,7 @@ class Scheduler {
 	/**
 	 * CLEANUP_HOOK: deletes fixes older than the retention period.
 	 *
-	 * Only SeekFix's records go; the posts' revisions stay in WordPress.
+	 * Only Silkrix's records go; the posts' revisions stay in WordPress.
 	 *
 	 * @return int Rows deleted.
 	 */

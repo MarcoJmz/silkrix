@@ -2,16 +2,16 @@
 /**
  * Tests for ScanController.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\Checker;
-use SeekFix\Data\LinkRepository;
-use SeekFix\HostRules;
-use SeekFix\Installer;
-use SeekFix\InternalResolver;
-use SeekFix\Plugin;
-use SeekFix\ScanController;
+use Silkrix\Checker;
+use Silkrix\Data\LinkRepository;
+use Silkrix\HostRules;
+use Silkrix\Installer;
+use Silkrix\InternalResolver;
+use Silkrix\Plugin;
+use Silkrix\ScanController;
 
 /**
  * A full scan in steps: extraction, checking, confirmations, controls and lock.
@@ -21,7 +21,7 @@ class ScanControllerTest extends WP_UnitTestCase {
 	/**
 	 * Fake clock shared by the controller and the checker.
 	 *
-	 * @var SeekFix_Test_Clock
+	 * @var Silkrix_Test_Clock
 	 */
 	private $clock;
 
@@ -41,18 +41,18 @@ class ScanControllerTest extends WP_UnitTestCase {
 		Installer::reset_data();
 
 		$this->links = new LinkRepository();
-		$this->clock = new SeekFix_Test_Clock( time() + 5 );
+		$this->clock = new Silkrix_Test_Clock( time() + 5 );
 	}
 
 	/**
 	 * Controller whose checker answers from a script.
 	 *
-	 * @param array $script Responses for SeekFix_Test_Http_Client.
+	 * @param array $script Responses for Silkrix_Test_Http_Client.
 	 * @return ScanController
 	 */
 	private function controller( array $script ) {
 		$checker = new Checker(
-			new SeekFix_Test_Http_Client( $script ),
+			new Silkrix_Test_Http_Client( $script ),
 			$this->links,
 			new InternalResolver(),
 			new HostRules( array() ),
@@ -72,8 +72,8 @@ class ScanControllerTest extends WP_UnitTestCase {
 
 		$scan = $this->controller(
 			array(
-				'https://example.test/ok'   => SeekFix_Test_Http_Client::response( 200 ),
-				'https://example.test/gone' => SeekFix_Test_Http_Client::response( 404 ),
+				'https://example.test/ok'   => Silkrix_Test_Http_Client::response( 200 ),
+				'https://example.test/gone' => Silkrix_Test_Http_Client::response( 404 ),
 			)
 		);
 
@@ -115,7 +115,7 @@ class ScanControllerTest extends WP_UnitTestCase {
 			)
 		);
 
-		$scan = $this->controller( array( 'https://example.test/gone' => SeekFix_Test_Http_Client::response( 503 ) ) );
+		$scan = $this->controller( array( 'https://example.test/gone' => Silkrix_Test_Http_Client::response( 503 ) ) );
 		$scan->start();
 		$scan->step();
 

@@ -2,10 +2,10 @@
 /**
  * Tests for BlockEditor: every edit changes only the bytes of one link.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\BlockEditor;
+use Silkrix\BlockEditor;
 
 /**
  * BlockEditor proof of concept tests.
@@ -166,7 +166,7 @@ class BlockEditorTest extends WP_UnitTestCase {
 	public function test_unlink_refuses_unclosed_link() {
 		$content = $this->fixture( 'classic.html' );
 
-		$this->assert_error( 'seekfix_unclosed_link', $this->editor->unlink( $content, 'https://example.test/abierto', 1 ) );
+		$this->assert_error( 'silkrix_unclosed_link', $this->editor->unlink( $content, 'https://example.test/abierto', 1 ) );
 	}
 
 	/**
@@ -175,8 +175,8 @@ class BlockEditorTest extends WP_UnitTestCase {
 	public function test_unlink_missing_occurrence() {
 		$content = $this->fixture( 'nested.html' );
 
-		$this->assert_error( 'seekfix_link_not_found', $this->editor->unlink( $content, 'https://example.test/precios', 4 ) );
-		$this->assert_error( 'seekfix_link_not_found', $this->editor->unlink( $content, 'https://example.test/precio', 1 ) );
+		$this->assert_error( 'silkrix_link_not_found', $this->editor->unlink( $content, 'https://example.test/precios', 4 ) );
+		$this->assert_error( 'silkrix_link_not_found', $this->editor->unlink( $content, 'https://example.test/precio', 1 ) );
 	}
 
 	/**
@@ -185,7 +185,7 @@ class BlockEditorTest extends WP_UnitTestCase {
 	public function test_unlink_refuses_button() {
 		$content = $this->fixture( 'buttons.html' );
 
-		$this->assert_error( 'seekfix_unlink_button', $this->editor->unlink( $content, 'https://example.test/roto', 1 ) );
+		$this->assert_error( 'silkrix_unlink_button', $this->editor->unlink( $content, 'https://example.test/roto', 1 ) );
 	}
 
 	/*
@@ -261,11 +261,11 @@ class BlockEditorTest extends WP_UnitTestCase {
 	 */
 	public function test_remove_button_refuses_plain_link() {
 		$this->assert_error(
-			'seekfix_not_a_button',
+			'silkrix_not_a_button',
 			$this->editor->remove_button( $this->fixture( 'nested.html' ), 'https://example.test/precios', 1 )
 		);
 		$this->assert_error(
-			'seekfix_not_a_button',
+			'silkrix_not_a_button',
 			$this->editor->remove_button( $this->fixture( 'classic.html' ), 'https://example.test/viejo', 2 )
 		);
 	}
@@ -355,7 +355,7 @@ class BlockEditorTest extends WP_UnitTestCase {
 	public function test_replace_url_rejects_invalid_url() {
 		$content = $this->fixture( 'nested.html' );
 
-		$this->assert_error( 'seekfix_invalid_url', $this->editor->replace_url( $content, 'https://example.test/precios', 1, 'javascript:alert(1)' ) );
-		$this->assert_error( 'seekfix_invalid_url', $this->editor->replace_url( $content, 'https://example.test/precios', 1, '' ) );
+		$this->assert_error( 'silkrix_invalid_url', $this->editor->replace_url( $content, 'https://example.test/precios', 1, 'javascript:alert(1)' ) );
+		$this->assert_error( 'silkrix_invalid_url', $this->editor->replace_url( $content, 'https://example.test/precios', 1, '' ) );
 	}
 }

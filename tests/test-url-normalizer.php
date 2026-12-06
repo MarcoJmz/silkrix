@@ -2,10 +2,10 @@
 /**
  * Tests for UrlNormalizer.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\UrlNormalizer;
+use Silkrix\UrlNormalizer;
 
 /**
  * URL resolution and normalization tests.

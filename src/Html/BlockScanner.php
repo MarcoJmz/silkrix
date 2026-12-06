@@ -2,10 +2,10 @@
 /**
  * Block delimiter scanner with byte offsets.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix\Html;
+namespace Silkrix\Html;
 
 /**
  * Lists the blocks in post content with the exact byte span of each one.

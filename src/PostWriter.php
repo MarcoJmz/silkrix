@@ -2,10 +2,10 @@
 /**
  * Checks and writes shared by fixes and undo.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
 use WP_Error;
 use WP_Post;
@@ -30,8 +30,8 @@ class PostWriter {
 		}
 
 		return new WP_Error(
-			'seekfix_forbidden',
-			__( 'You are not allowed to edit this post.', 'seekfix' ),
+			'silkrix_forbidden',
+			__( 'You are not allowed to edit this post.', 'silkrix' ),
 			array( 'status' => 403 )
 		);
 	}
@@ -56,11 +56,11 @@ class PostWriter {
 		$user = get_userdata( $user_id );
 
 		return new WP_Error(
-			'seekfix_post_locked',
+			'silkrix_post_locked',
 			sprintf(
 				/* translators: %s: name of the user who is editing the post. */
-				__( '%s is editing this post right now. Try again when they are done.', 'seekfix' ),
-				$user ? $user->display_name : __( 'Another user', 'seekfix' )
+				__( '%s is editing this post right now. Try again when they are done.', 'silkrix' ),
+				$user ? $user->display_name : __( 'Another user', 'silkrix' )
 			),
 			array( 'status' => 409 )
 		);
@@ -119,10 +119,10 @@ class PostWriter {
 
 		if ( $filtered !== $new_content ) {
 			return new WP_Error(
-				'seekfix_content_filtered',
+				'silkrix_content_filtered',
 				current_user_can( 'unfiltered_html' )
-					? __( 'Saving this post would change more than the link, because a plugin filters post content on save. Open the editor to fix it.', 'seekfix' )
-					: __( 'Saving this post with your role would remove HTML that only administrators can add. Ask an administrator to fix it, or open the editor.', 'seekfix' ),
+					? __( 'Saving this post would change more than the link, because a plugin filters post content on save. Open the editor to fix it.', 'silkrix' )
+					: __( 'Saving this post with your role would remove HTML that only administrators can add. Ask an administrator to fix it, or open the editor.', 'silkrix' ),
 				array( 'status' => 409 )
 			);
 		}
@@ -139,9 +139,9 @@ class PostWriter {
 
 		if ( is_wp_error( $result ) ) {
 			return new WP_Error(
-				'seekfix_save_failed',
+				'silkrix_save_failed',
 				/* translators: %s: error message from WordPress. */
-				sprintf( __( 'WordPress could not save the post: %s', 'seekfix' ), $result->get_error_message() ),
+				sprintf( __( 'WordPress could not save the post: %s', 'silkrix' ), $result->get_error_message() ),
 				array( 'status' => 500 )
 			);
 		}

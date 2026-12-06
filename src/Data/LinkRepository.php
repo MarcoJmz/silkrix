@@ -1,13 +1,13 @@
 <?php
 /**
- * Access to the seekfix_links table.
+ * Access to the silkrix_links table.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix\Data;
+namespace Silkrix\Data;
 
-use SeekFix\Installer;
+use Silkrix\Installer;
 
 /**
  * One row per unique normalized URL.

@@ -2,12 +2,12 @@
 /**
  * Undoes fixes.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
-use SeekFix\Data\ActionRepository;
+use Silkrix\Data\ActionRepository;
 use WP_Error;
 use WP_Post;
 
@@ -57,7 +57,7 @@ class UndoService {
 	/**
 	 * Undoes a fix.
 	 *
-	 * @param int $action_id Row ID in seekfix_actions.
+	 * @param int $action_id Row ID in silkrix_actions.
 	 * @return array<string, int>|WP_Error `action_id` and `post_id`, or an error. When the post
 	 *                                     changed after the fix, the error data holds
 	 *                                     `revisions_url`.
@@ -66,7 +66,7 @@ class UndoService {
 		$action = $this->actions->get( $action_id );
 
 		if ( ! $action ) {
-			return new WP_Error( 'seekfix_action_not_found', __( 'This fix is not in the history any more.', 'seekfix' ), array( 'status' => 404 ) );
+			return new WP_Error( 'silkrix_action_not_found', __( 'This fix is not in the history any more.', 'silkrix' ), array( 'status' => 404 ) );
 		}
 
 		$post_id = (int) $action->post_id;
@@ -77,13 +77,13 @@ class UndoService {
 		}
 
 		if ( ! empty( $action->undone_at ) ) {
-			return new WP_Error( 'seekfix_already_undone', __( 'This fix was already undone.', 'seekfix' ), array( 'status' => 409 ) );
+			return new WP_Error( 'silkrix_already_undone', __( 'This fix was already undone.', 'silkrix' ), array( 'status' => 409 ) );
 		}
 
 		$post = get_post( $post_id );
 
 		if ( ! $post instanceof WP_Post ) {
-			return new WP_Error( 'seekfix_post_not_found', __( 'The post no longer exists.', 'seekfix' ), array( 'status' => 404 ) );
+			return new WP_Error( 'silkrix_post_not_found', __( 'The post no longer exists.', 'silkrix' ), array( 'status' => 404 ) );
 		}
 
 		$error = $this->writer->lock_error( $post_id );
@@ -100,8 +100,8 @@ class UndoService {
 			}
 
 			return new WP_Error(
-				'seekfix_post_changed',
-				__( 'The post was edited after this fix, so it cannot be undone automatically. Compare the revisions to restore it by hand.', 'seekfix' ),
+				'silkrix_post_changed',
+				__( 'The post was edited after this fix, so it cannot be undone automatically. Compare the revisions to restore it by hand.', 'silkrix' ),
 				$data
 			);
 		}
@@ -110,8 +110,8 @@ class UndoService {
 
 		if ( null === $old_content ) {
 			return new WP_Error(
-				'seekfix_no_snapshot',
-				__( 'The revision saved before this fix was deleted, so it cannot be undone.', 'seekfix' ),
+				'silkrix_no_snapshot',
+				__( 'The revision saved before this fix was deleted, so it cannot be undone.', 'silkrix' ),
 				array( 'status' => 410 )
 			);
 		}
@@ -133,7 +133,7 @@ class UndoService {
 	/**
 	 * Whether a fix can still be undone, without changing anything.
 	 *
-	 * @param object $action Row of seekfix_actions; old_content may be left out
+	 * @param object $action Row of silkrix_actions; old_content may be left out
 	 *                       when the row has has_old_content.
 	 * @return string One of the state constants.
 	 */
@@ -165,7 +165,7 @@ class UndoService {
 	/**
 	 * Content before the fix, from its revision or from old_content.
 	 *
-	 * @param object $action  Row of seekfix_actions.
+	 * @param object $action  Row of silkrix_actions.
 	 * @param int    $post_id Post the fix belongs to.
 	 * @return string|null
 	 */
@@ -182,7 +182,7 @@ class UndoService {
 	/**
 	 * Revision saved before the fix, if it still exists.
 	 *
-	 * @param object $action  Row of seekfix_actions.
+	 * @param object $action  Row of silkrix_actions.
 	 * @param int    $post_id Post the fix belongs to.
 	 * @return WP_Post|null
 	 */

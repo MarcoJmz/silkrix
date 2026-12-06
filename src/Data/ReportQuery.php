@@ -2,12 +2,12 @@
 /**
  * Read-only queries for the admin report and the CSV export.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix\Data;
+namespace Silkrix\Data;
 
-use SeekFix\Installer;
+use Silkrix\Installer;
 
 /**
  * Lists instances (one row per link in a post) or URLs (one row per URL).

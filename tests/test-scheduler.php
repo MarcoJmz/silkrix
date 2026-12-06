@@ -2,19 +2,19 @@
 /**
  * Tests for Scheduler.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\Checker;
-use SeekFix\Data\ActionRepository;
-use SeekFix\Data\LinkRepository;
-use SeekFix\HostRules;
-use SeekFix\Installer;
-use SeekFix\InternalResolver;
-use SeekFix\Plugin;
-use SeekFix\ScanController;
-use SeekFix\Scheduler;
-use SeekFix\Settings;
+use Silkrix\Checker;
+use Silkrix\Data\ActionRepository;
+use Silkrix\Data\LinkRepository;
+use Silkrix\HostRules;
+use Silkrix\Installer;
+use Silkrix\InternalResolver;
+use Silkrix\Plugin;
+use Silkrix\ScanController;
+use Silkrix\Scheduler;
+use Silkrix\Settings;
 
 /**
  * Scheduled scans and background steps with WP-Cron.
@@ -24,7 +24,7 @@ class SchedulerTest extends WP_UnitTestCase {
 	/**
 	 * Fake clock shared by the controller and the checker.
 	 *
-	 * @var SeekFix_Test_Clock
+	 * @var Silkrix_Test_Clock
 	 */
 	private $clock;
 
@@ -46,7 +46,7 @@ class SchedulerTest extends WP_UnitTestCase {
 		Scheduler::clear();
 
 		$this->links = new LinkRepository();
-		$this->clock = new SeekFix_Test_Clock( time() + 5 );
+		$this->clock = new Silkrix_Test_Clock( time() + 5 );
 	}
 
 	/**
@@ -60,12 +60,12 @@ class SchedulerTest extends WP_UnitTestCase {
 	/**
 	 * Scheduler whose scans check URLs from a script.
 	 *
-	 * @param array $script Responses for SeekFix_Test_Http_Client.
+	 * @param array $script Responses for Silkrix_Test_Http_Client.
 	 * @return Scheduler
 	 */
 	private function scheduler( array $script = array() ) {
 		$checker = new Checker(
-			new SeekFix_Test_Http_Client( $script ),
+			new Silkrix_Test_Http_Client( $script ),
 			$this->links,
 			new InternalResolver(),
 			new HostRules( array() ),
@@ -227,7 +227,7 @@ class SchedulerTest extends WP_UnitTestCase {
 	public function test_steps_chain_until_the_scan_ends() {
 		self::factory()->post->create( array( 'post_content' => '<p><a href="https://example.test/gone">gone</a></p>' ) );
 
-		$scheduler = $this->scheduler( array( 'https://example.test/gone' => SeekFix_Test_Http_Client::response( 404 ) ) );
+		$scheduler = $this->scheduler( array( 'https://example.test/gone' => Silkrix_Test_Http_Client::response( 404 ) ) );
 		$scheduler->run_scheduled();
 
 		// The 404 waits for its confirmation, so the chain goes on.
@@ -272,7 +272,7 @@ class SchedulerTest extends WP_UnitTestCase {
 
 		Settings::update( array( 'schedule' => 'weekly' ) );
 
-		$data = rest_do_request( new WP_REST_Request( 'GET', '/seekfix/v1/summary' ) )->get_data();
+		$data = rest_do_request( new WP_REST_Request( 'GET', '/silkrix/v1/summary' ) )->get_data();
 
 		$this->assertSame( gmdate( 'c', Scheduler::first_run() ), $data['next_scan_at'] );
 	}

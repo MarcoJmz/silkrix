@@ -2,10 +2,10 @@
 /**
  * Byte-exact tag locator built on the WordPress HTML API.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix\Html;
+namespace Silkrix\Html;
 
 /**
  * Finds tags in an HTML string and reports their exact byte spans.
@@ -23,7 +23,7 @@ class TagLocator extends \WP_HTML_Tag_Processor {
 	/**
 	 * Bookmark name used internally to read the span of the current tag.
 	 */
-	const BOOKMARK = 'seekfix_span';
+	const BOOKMARK = 'silkrix_span';
 
 	/**
 	 * Moves to the next opening tag with the given name, in any letter case.

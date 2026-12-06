@@ -1,4 +1,4 @@
-=== SeekFix – Broken Link Checker & Fixer ===
+=== Silkrix – Broken Link Checker & Fixer ===
 Contributors: marcmenez
 Tags: broken links, link checker, redirects, 404, seo
 Requires at least: 6.4
@@ -12,11 +12,11 @@ Finds and fixes broken links without leaving WordPress. Every fix can be undone.
 
 == Description ==
 
-SeekFix finds the broken links in your posts and pages and lets you fix them from one screen, without opening each post. Every fix changes only the link, saves a revision first and can be undone.
+Silkrix finds the broken links in your posts and pages and lets you fix them from one screen, without opening each post. Every fix changes only the link, saves a revision first and can be undone.
 
 = How a scan works =
 
-1. SeekFix reads your content and collects every link, button and image.
+1. Silkrix reads your content and collects every link, button and image.
 2. It checks each different URL once, from your server.
 3. A link that fails is checked again later before it is marked as broken, so a site that is down for a moment is not reported.
 
@@ -53,25 +53,25 @@ Filter by status, content type, domain, or internal and external links, search b
 
 = WP-CLI =
 
-`wp seekfix index`, `wp seekfix check`, `wp seekfix status`, `wp seekfix fix`, `wp seekfix undo` and more. Run `wp help seekfix` for the full list.
+`wp silkrix index`, `wp silkrix check`, `wp silkrix status`, `wp silkrix fix`, `wp silkrix undo` and more. Run `wp help silkrix` for the full list.
 
 == Privacy ==
 
-SeekFix does not collect data and does not use an external service.
+Silkrix does not collect data and does not use an external service.
 
-To check a link, your server sends a request to the URL of that link, the same as a visitor opening it. The request identifies itself as SeekFix in its User-Agent and does not include information about your site or its users. Addresses on private or local networks are not checked, except your own site.
+To check a link, your server sends a request to the URL of that link, the same as a visitor opening it. The request identifies itself as Silkrix in its User-Agent and does not include information about your site or its users. Addresses on private or local networks are not checked, except your own site.
 
 Scan results and the history of fixes are stored in your database. Deleting the plugin removes them; your posts and their revisions are not changed.
 
 == Installation ==
 
-1. In your admin, go to Plugins > Add New, search for "SeekFix" and click Install Now. Or upload the `seekfix` folder to `/wp-content/plugins/`.
+1. In your admin, go to Plugins > Add New, search for "Silkrix" and click Install Now. Or upload the `silkrix` folder to `/wp-content/plugins/`.
 2. Activate the plugin.
 3. Go to Tools > Broken Links and click Start scan.
 
 == Frequently Asked Questions ==
 
-= Who can use SeekFix? =
+= Who can use Silkrix? =
 
 Users who can manage options, usually administrators.
 
@@ -79,9 +79,9 @@ Users who can manage options, usually administrators.
 
 The other site blocked the check or did not answer. Many large sites do this with automated requests. These links may work in a browser: open them to check by hand. You can add those domains to the "Always cannot verify" rule in Settings.
 
-= Does SeekFix slow down my site? =
+= Does Silkrix slow down my site? =
 
-Checks run in small batches, at most four requests at a time and one per site per second. While the Broken Links screen is open, the scan runs from there; otherwise it continues in the background with WP-Cron.
+Checks run in small batches, one request at a time and at most one per site per second. While the Broken Links screen is open, the scan runs from there; otherwise it continues in the background with WP-Cron.
 
 = My site has WP-Cron turned off. =
 
@@ -93,11 +93,11 @@ The content of the post types you choose in Settings: every public post type exc
 
 = Can a fix break my post? =
 
-A fix changes only the bytes of the link. If saving the post would change anything else, for example because a plugin filters post content on save, SeekFix does not save it and asks you to fix the link in the editor.
+A fix changes only the bytes of the link. If saving the post would change anything else, for example because a plugin filters post content on save, Silkrix does not save it and asks you to fix the link in the editor.
 
 == Development ==
 
-The source code, including the unminified JavaScript of the admin screen, is at [github.com/MarcoJmz/seekfix](https://github.com/MarcoJmz/seekfix). Run `npm install` and `npm run build` to build `assets/build/` from `assets/src/`.
+The source code, including the unminified JavaScript of the admin screen, is at [github.com/MarcoJmz/silkrix](https://github.com/MarcoJmz/silkrix). Run `npm install` and `npm run build` to build `assets/build/` from `assets/src/`.
 
 == Changelog ==
 

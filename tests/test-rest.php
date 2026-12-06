@@ -2,16 +2,16 @@
 /**
  * Tests for the REST API, ReportQuery, Settings and FixService::fix_instances().
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\Data\InstanceRepository;
-use SeekFix\Data\LinkRepository;
-use SeekFix\FixService;
-use SeekFix\Rest\Controller;
+use Silkrix\Data\InstanceRepository;
+use Silkrix\Data\LinkRepository;
+use Silkrix\FixService;
+use Silkrix\Rest\Controller;
 
 /**
- * REST routes under seekfix/v1, called with rest_do_request().
+ * REST routes under silkrix/v1, called with rest_do_request().
  */
 class RestTest extends WP_UnitTestCase {
 
@@ -59,12 +59,12 @@ class RestTest extends WP_UnitTestCase {
 	 * Sends a request.
 	 *
 	 * @param string $method Method.
-	 * @param string $path   Path under seekfix/v1.
+	 * @param string $path   Path under silkrix/v1.
 	 * @param array  $params Query or body parameters.
 	 * @return WP_REST_Response
 	 */
 	private function request( $method, $path, array $params = array() ) {
-		$request = new WP_REST_Request( $method, '/seekfix/v1' . $path );
+		$request = new WP_REST_Request( $method, '/silkrix/v1' . $path );
 
 		if ( 'GET' === $method ) {
 			$request->set_query_params( $params );
@@ -286,7 +286,7 @@ class RestTest extends WP_UnitTestCase {
 
 		$again = $this->request( 'POST', '/actions/' . $fix->get_data()['action_id'] . '/undo' );
 		$this->assertSame( 409, $again->get_status() );
-		$this->assertSame( 'seekfix_already_undone', $again->get_data()['code'] );
+		$this->assertSame( 'silkrix_already_undone', $again->get_data()['code'] );
 	}
 
 	/**
@@ -358,7 +358,7 @@ class RestTest extends WP_UnitTestCase {
 			)
 		);
 		$this->assertSame( 409, $count->get_status() );
-		$this->assertSame( 'seekfix_count_changed', $count->get_data()['code'] );
+		$this->assertSame( 'silkrix_count_changed', $count->get_data()['code'] );
 
 		$plan = $this->request( 'GET', '/links/' . $item['link_id'] . '/plan', array( 'action' => 'replace_url' ) )->get_data();
 		$this->assertSame( 1, $plan['instances'] );
@@ -415,12 +415,12 @@ class RestTest extends WP_UnitTestCase {
 		$summary = ( new FixService() )->fix_instances( $ids, FixService::UNLINK, array( 'force' => true ) );
 
 		$this->assertCount( 1, $summary['fixed'] );
-		$this->assertSame( 'seekfix_action_not_allowed', $summary['skipped'][0]['code'] );
+		$this->assertSame( 'silkrix_action_not_allowed', $summary['skipped'][0]['code'] );
 		$this->assertStringContainsString( '<p>A</p>', get_post( $post_id )->post_content );
 		$this->assertStringContainsString( 'href="https://example.test/a">Go', get_post( $post_id )->post_content );
 
 		$replace = ( new FixService() )->fix_instances( $ids, FixService::REPLACE_URL );
-		$this->assertSame( 'seekfix_invalid_action', $replace->get_error_code() );
+		$this->assertSame( 'silkrix_invalid_action', $replace->get_error_code() );
 	}
 
 	/**
@@ -466,7 +466,7 @@ class RestTest extends WP_UnitTestCase {
 		$this->assertSame( 'off', $saved['schedule'] );
 		$this->assertSame( array( 'a@example.org' ), $saved['email_recipients'] );
 		$this->assertSame( array( 'www.facebook.com' ), $saved['host_rules']['unverifiable'] );
-		$this->assertArrayNotHasKey( 'unknown', get_option( 'seekfix_settings' ) );
+		$this->assertArrayNotHasKey( 'unknown', get_option( 'silkrix_settings' ) );
 		$this->assertSame( $saved, $this->request( 'GET', '/settings' )->get_data() );
 	}
 
@@ -474,14 +474,14 @@ class RestTest extends WP_UnitTestCase {
 	 * Reset empties results and history, keeps settings and posts.
 	 */
 	public function test_reset() {
-		update_option( 'seekfix_settings', array( 'include_drafts' => true ), false );
+		update_option( 'silkrix_settings', array( 'include_drafts' => true ), false );
 		$post_id = $this->post( '<p><a href="https://example.test/a">A</a></p>', array( 'https://example.test/a' => 'broken' ) );
 
 		$this->assertSame( 200, $this->request( 'POST', '/reset' )->get_status() );
 
 		$this->assertSame( array(), $this->instances->for_post( $post_id ) );
 		$this->assertNull( $this->links->get_by_url( 'https://example.test/a' ) );
-		$this->assertSame( array( 'include_drafts' => true ), get_option( 'seekfix_settings' ) );
+		$this->assertSame( array( 'include_drafts' => true ), get_option( 'silkrix_settings' ) );
 		$this->assertStringContainsString( 'example.test/a', get_post( $post_id )->post_content );
 	}
 

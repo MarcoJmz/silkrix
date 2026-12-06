@@ -1,13 +1,13 @@
 <?php
 /**
- * Access to the seekfix_actions table.
+ * Access to the silkrix_actions table.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix\Data;
+namespace Silkrix\Data;
 
-use SeekFix\Installer;
+use Silkrix\Installer;
 
 /**
  * History of fixes, one row per post written.

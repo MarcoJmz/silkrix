@@ -36,11 +36,11 @@ import Intro from './help';
 import { useNotify } from './notices';
 import { StatusCell, StatusHeader } from './status';
 
-const { postTypes = [] } = window.seekfixAdmin || {};
+const { postTypes = [] } = window.silkrixAdmin || {};
 
 const historyHint = __(
 	'You can also undo it later from the History tab.',
-	'seekfix'
+	'silkrix'
 );
 
 const DEFAULT_VIEW = {
@@ -166,18 +166,18 @@ function buildFields( byUrl, hosts ) {
 	return [
 		{
 			id: 'url',
-			label: __( 'URL', 'seekfix' ),
+			label: __( 'URL', 'silkrix' ),
 			enableHiding: false,
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
-				<span className="seekfix-url">
+				<span className="silkrix-url">
 					<ExternalLink href={ item.url }>{ item.url }</ExternalLink>
 				</span>
 			),
 		},
 		{
 			id: 'status',
-			label: __( 'Status', 'seekfix' ),
+			label: __( 'Status', 'silkrix' ),
 			header: <StatusHeader />,
 			elements: STATUSES,
 			filterBy: { operators: [ 'isAny' ], isPrimary: true },
@@ -189,7 +189,7 @@ function buildFields( byUrl, hosts ) {
 			? [
 					{
 						id: 'posts',
-						label: __( 'Posts', 'seekfix' ),
+						label: __( 'Posts', 'silkrix' ),
 						render: ( { item } ) =>
 							sprintf(
 								/* translators: %d: number of posts. */
@@ -197,21 +197,21 @@ function buildFields( byUrl, hosts ) {
 									'In %d post',
 									'In %d posts',
 									item.posts,
-									'seekfix'
+									'silkrix'
 								),
 								item.posts
 							),
 					},
 					{
 						id: 'instances',
-						label: __( 'Links', 'seekfix' ),
+						label: __( 'Links', 'silkrix' ),
 						render: ( { item } ) => item.instances,
 					},
 				]
 			: [
 					{
 						id: 'element',
-						label: __( 'Element', 'seekfix' ),
+						label: __( 'Element', 'silkrix' ),
 						elements: ELEMENTS,
 						filterBy: { operators: [ 'isAny' ] },
 						render: ( { item } ) =>
@@ -222,16 +222,16 @@ function buildFields( byUrl, hosts ) {
 					},
 					{
 						id: 'anchor_text',
-						label: __( 'Link text', 'seekfix' ),
+						label: __( 'Link text', 'silkrix' ),
 						render: ( { item } ) => item.anchor_text,
 					},
 					{
 						id: 'post_title',
-						label: __( 'Post', 'seekfix' ),
+						label: __( 'Post', 'silkrix' ),
 						render: ( { item } ) => (
 							<span>
 								<EditLink item={ item } />
-								<span className="seekfix-muted">
+								<span className="silkrix-muted">
 									{ ' ' }
 									· { item.post_type_label }
 								</span>
@@ -241,27 +241,27 @@ function buildFields( byUrl, hosts ) {
 				] ),
 		{
 			id: 'last_checked_at',
-			label: __( 'Last checked', 'seekfix' ),
+			label: __( 'Last checked', 'silkrix' ),
 			render: ( { item } ) => formatDate( item.last_checked_at ),
 		},
 		{
 			...filterOnly,
 			id: 'post_type',
-			label: __( 'Content type', 'seekfix' ),
+			label: __( 'Content type', 'silkrix' ),
 			elements: postTypes,
 			filterBy: { operators: [ 'isAny' ] },
 		},
 		{
 			...filterOnly,
 			id: 'internal',
-			label: __( 'Internal or external', 'seekfix' ),
+			label: __( 'Internal or external', 'silkrix' ),
 			elements: ORIGINS,
 			filterBy: { operators: [ 'is' ] },
 		},
 		{
 			...filterOnly,
 			id: 'host',
-			label: __( 'Domain', 'seekfix' ),
+			label: __( 'Domain', 'silkrix' ),
 			elements: hosts,
 			filterBy: { operators: [ 'is' ] },
 		},
@@ -280,7 +280,7 @@ function download( csv ) {
 	const link = document.createElement( 'a' );
 
 	link.href = url;
-	link.download = `seekfix-${ new Date().toISOString().slice( 0, 10 ) }.csv`;
+	link.download = `silkrix-${ new Date().toISOString().slice( 0, 10 ) }.csv`;
 	document.body.appendChild( link );
 	link.click();
 	link.remove();
@@ -345,7 +345,7 @@ export default function LinksTab() {
 					await api.undo( id );
 				}
 
-				notify( __( 'Change undone.', 'seekfix' ) );
+				notify( __( 'Change undone.', 'silkrix' ) );
 			} catch ( error ) {
 				const link = error.data && error.data.revisions_url;
 
@@ -354,7 +354,7 @@ export default function LinksTab() {
 					actions: link
 						? [
 								{
-									label: __( 'Compare revisions', 'seekfix' ),
+									label: __( 'Compare revisions', 'silkrix' ),
 									url: link,
 								},
 							]
@@ -374,7 +374,7 @@ export default function LinksTab() {
 					result.actionIds.length > 0
 						? [
 								{
-									label: __( 'Undo', 'seekfix' ),
+									label: __( 'Undo', 'silkrix' ),
 									onClick: () => undo( result.actionIds ),
 								},
 							]
@@ -427,7 +427,7 @@ export default function LinksTab() {
 		return [
 			{
 				id: 'edit',
-				label: __( 'Edit post', 'seekfix' ),
+				label: __( 'Edit post', 'silkrix' ),
 				isEligible: ( item ) => ! byUrl && Boolean( item.edit_url ),
 				callback: ( [ item ] ) =>
 					window.open( item.edit_url, '_blank', 'noopener' ),
@@ -438,16 +438,16 @@ export default function LinksTab() {
 			fixAction( 'use_final_url', true ),
 			{
 				id: 'redirects',
-				label: __( 'Show redirects', 'seekfix' ),
+				label: __( 'Show redirects', 'silkrix' ),
 				isEligible: ( item ) => item.status === 'redirect',
-				modalHeader: __( 'Redirect chain', 'seekfix' ),
+				modalHeader: __( 'Redirect chain', 'silkrix' ),
 				RenderModal: ( { items } ) => (
 					<RedirectChain item={ items[ 0 ] } />
 				),
 			},
 			{
 				id: 'recheck',
-				label: __( 'Check again now', 'seekfix' ),
+				label: __( 'Check again now', 'silkrix' ),
 				supportsBulk: true,
 				callback: ( items ) =>
 					perLink( items, api.recheck, ( n ) =>
@@ -457,7 +457,7 @@ export default function LinksTab() {
 								'%d URL checked.',
 								'%d URLs checked.',
 								n,
-								'seekfix'
+								'silkrix'
 							),
 							n
 						)
@@ -465,7 +465,7 @@ export default function LinksTab() {
 			},
 			{
 				id: 'ignore',
-				label: __( 'Ignore', 'seekfix' ),
+				label: __( 'Ignore', 'silkrix' ),
 				supportsBulk: true,
 				isEligible: ( item ) => ! item.ignored,
 				callback: ( items ) =>
@@ -479,7 +479,7 @@ export default function LinksTab() {
 									'%d URL ignored.',
 									'%d URLs ignored.',
 									n,
-									'seekfix'
+									'silkrix'
 								),
 								n
 							)
@@ -487,7 +487,7 @@ export default function LinksTab() {
 			},
 			{
 				id: 'unignore',
-				label: __( 'Stop ignoring', 'seekfix' ),
+				label: __( 'Stop ignoring', 'silkrix' ),
 				supportsBulk: true,
 				isEligible: ( item ) => item.ignored,
 				callback: ( items ) =>
@@ -501,7 +501,7 @@ export default function LinksTab() {
 									'%d URL back in the queue.',
 									'%d URLs back in the queue.',
 									n,
-									'seekfix'
+									'silkrix'
 								),
 								n
 							)
@@ -570,19 +570,19 @@ export default function LinksTab() {
 				<p>
 					{ __(
 						'Each row is a link in a post. Use the Status filter to see broken links, links that could not be verified, or redirects. Turn on Group by URL to fix every post that uses the same URL at once.',
-						'seekfix'
+						'silkrix'
 					) }
 				</p>
-				<p className="seekfix-muted">
+				<p className="silkrix-muted">
 					{ __(
 						'Use the actions of a row to fix it: remove the link and keep its text, replace the URL, or point a redirect straight to its final address. Every fix saves a revision first and is listed in the History tab, where you can undo it.',
-						'seekfix'
+						'silkrix'
 					) }
 				</p>
 			</Intro>
 			<div
 				ref={ setTable }
-				className={ [ 'seekfix-links', primaryWidth.className ]
+				className={ [ 'silkrix-links', primaryWidth.className ]
 					.filter( Boolean )
 					.join( ' ' ) }
 				style={ primaryWidth.style }
@@ -607,16 +607,16 @@ export default function LinksTab() {
 					} }
 					defaultLayouts={ { table: {} } }
 					search
-					searchLabel={ __( 'Search URL or link text', 'seekfix' ) }
+					searchLabel={ __( 'Search URL or link text', 'silkrix' ) }
 					header={
 						<Flex
 							gap={ 3 }
 							justify="flex-end"
-							className="seekfix-links__header"
+							className="silkrix-links__header"
 						>
 							<ToggleControl
 								__nextHasNoMarginBottom
-								label={ __( 'Group by URL', 'seekfix' ) }
+								label={ __( 'Group by URL', 'silkrix' ) }
 								checked={ byUrl }
 								onChange={ toggleGroup }
 							/>
@@ -626,7 +626,7 @@ export default function LinksTab() {
 									size="compact"
 									onClick={ resetAll }
 								>
-									{ __( 'Reset column widths', 'seekfix' ) }
+									{ __( 'Reset column widths', 'silkrix' ) }
 								</Button>
 							) }
 							<Button
@@ -634,7 +634,7 @@ export default function LinksTab() {
 								size="compact"
 								onClick={ exportCsv }
 							>
-								{ __( 'Export CSV', 'seekfix' ) }
+								{ __( 'Export CSV', 'silkrix' ) }
 							</Button>
 						</Flex>
 					}
@@ -642,7 +642,7 @@ export default function LinksTab() {
 						<p>
 							{ __(
 								'No links match these filters. Pending URLs appear here once they are checked.',
-								'seekfix'
+								'silkrix'
 							) }
 						</p>
 					}

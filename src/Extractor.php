@@ -2,13 +2,13 @@
 /**
  * Link extraction from post content.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
-use SeekFix\Html\BlockScanner;
-use SeekFix\Html\TagLocator;
+use Silkrix\Html\BlockScanner;
+use Silkrix\Html\TagLocator;
 
 /**
  * Finds links, buttons, images and builder shortcode links in post content.
@@ -206,7 +206,7 @@ class Extractor {
 		 *
 		 * @param array<string, string[]> $attributes Attribute names by shortcode tag.
 		 */
-		$known = apply_filters( 'seekfix_shortcode_url_attributes', self::SHORTCODE_URL_ATTRIBUTES );
+		$known = apply_filters( 'silkrix_shortcode_url_attributes', self::SHORTCODE_URL_ATTRIBUTES );
 		$tags  = array_keys( $known );
 
 		if ( empty( $tags ) || ! preg_match_all( '/' . get_shortcode_regex( $tags ) . '/', $content, $matches, PREG_SET_ORDER ) ) {

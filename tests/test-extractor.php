@@ -2,11 +2,11 @@
 /**
  * Tests for Extractor.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\BlockEditor;
-use SeekFix\Extractor;
+use Silkrix\BlockEditor;
+use Silkrix\Extractor;
 
 /**
  * Link extraction tests.

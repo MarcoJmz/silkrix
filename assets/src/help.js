@@ -12,5 +12,5 @@
  * @return {Element} Element.
  */
 export default function Intro( { children } ) {
-	return <div className="seekfix-intro">{ children }</div>;
+	return <div className="silkrix-intro">{ children }</div>;
 }

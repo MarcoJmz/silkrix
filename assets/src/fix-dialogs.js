@@ -21,22 +21,22 @@ import { api } from './api';
 import { countText } from './labels';
 
 export const ACTION_LABELS = {
-	unlink: __( 'Remove link', 'seekfix' ),
-	remove_button: __( 'Remove button', 'seekfix' ),
-	replace_url: __( 'Replace URL', 'seekfix' ),
-	use_final_url: __( 'Update to final URL', 'seekfix' ),
+	unlink: __( 'Remove link', 'silkrix' ),
+	remove_button: __( 'Remove button', 'silkrix' ),
+	replace_url: __( 'Replace URL', 'silkrix' ),
+	use_final_url: __( 'Update to final URL', 'silkrix' ),
 };
 
 const EXPLANATIONS = {
-	unlink: __( 'The link is removed and its text stays in place.', 'seekfix' ),
+	unlink: __( 'The link is removed and its text stays in place.', 'silkrix' ),
 	remove_button: __(
 		'The button block is removed. If it was the only button in its group, the group goes too.',
-		'seekfix'
+		'silkrix'
 	),
-	replace_url: __( 'Only the link address changes.', 'seekfix' ),
+	replace_url: __( 'Only the link address changes.', 'silkrix' ),
 	use_final_url: __(
 		'The link points straight to where the redirects end.',
-		'seekfix'
+		'silkrix'
 	),
 };
 
@@ -51,17 +51,17 @@ export function RedirectChain( { item } ) {
 	const hops = item.redirect_chain || [];
 
 	return (
-		<ol className="seekfix-chain">
+		<ol className="silkrix-chain">
 			{ hops.map( ( hop, index ) => (
 				<li key={ index }>
 					<code>{ hop.code || '' }</code>{ ' ' }
-					<span className="seekfix-break">{ hop.url }</span>
+					<span className="silkrix-break">{ hop.url }</span>
 				</li>
 			) ) }
 			{ item.final_url && (
 				<li>
 					<code>{ item.http_code || '' }</code>{ ' ' }
-					<span className="seekfix-break">{ item.final_url }</span>
+					<span className="silkrix-break">{ item.final_url }</span>
 				</li>
 			) }
 		</ol>
@@ -219,7 +219,7 @@ export function FixDialog( { items, byUrl, action, close, onFixed } ) {
 			onFixed( result );
 			close();
 		} catch ( failure ) {
-			if ( failure.code === 'seekfix_link_works' ) {
+			if ( failure.code === 'silkrix_link_works' ) {
 				setWorksAgain( true );
 			} else {
 				setError( failure.message );
@@ -245,19 +245,19 @@ export function FixDialog( { items, byUrl, action, close, onFixed } ) {
 	const needsUrl = action === 'replace_url' && newUrl.trim() === '';
 
 	return (
-		<div className="seekfix-dialog">
+		<div className="silkrix-dialog">
 			<p>{ EXPLANATIONS[ action ] }</p>
 
 			{ action === 'replace_url' && (
 				<TextControl
 					__next40pxDefaultSize
-					label={ __( 'New URL', 'seekfix' ) }
+					label={ __( 'New URL', 'silkrix' ) }
 					type="url"
 					value={ newUrl }
 					onChange={ setNewUrl }
 					help={ __(
 						'The new URL is checked in the next scan.',
-						'seekfix'
+						'silkrix'
 					) }
 				/>
 			) }
@@ -271,29 +271,29 @@ export function FixDialog( { items, byUrl, action, close, onFixed } ) {
 					{ nothing
 						? __(
 								'Nothing to change: these links cannot be fixed from here.',
-								'seekfix'
+								'silkrix'
 							)
 						: sprintf(
 								/* translators: %s: "N links in M posts". */
-								__( 'This changes %s.', 'seekfix' ),
+								__( 'This changes %s.', 'silkrix' ),
 								countText( plan.instances, plan.posts )
 							) }
 				</strong>{ ' ' }
 				{ __(
 					'Each post keeps a revision, and you can undo the change.',
-					'seekfix'
+					'silkrix'
 				) }
 			</p>
 
 			{ plan.skipped > 0 && (
-				<p className="seekfix-muted">
+				<p className="silkrix-muted">
 					{ sprintf(
 						/* translators: %d: number of links left as they are. */
 						_n(
 							'%d more link stays as it is: it is inside a page builder shortcode, does not support this action, or is in a post you cannot edit.',
 							'%d more links stay as they are: they are inside page builder shortcodes, do not support this action, or are in posts you cannot edit.',
 							plan.skipped,
-							'seekfix'
+							'silkrix'
 						),
 						plan.skipped
 					) }
@@ -304,7 +304,7 @@ export function FixDialog( { items, byUrl, action, close, onFixed } ) {
 				<Notice status="warning" isDismissible={ false }>
 					{ __(
 						'This link works again. Do you want to fix it anyway?',
-						'seekfix'
+						'silkrix'
 					) }
 				</Notice>
 			) }
@@ -318,10 +318,10 @@ export function FixDialog( { items, byUrl, action, close, onFixed } ) {
 			<Flex
 				justify="flex-end"
 				gap={ 2 }
-				className="seekfix-dialog__buttons"
+				className="silkrix-dialog__buttons"
 			>
 				<Button variant="tertiary" onClick={ close } disabled={ busy }>
-					{ __( 'Cancel', 'seekfix' ) }
+					{ __( 'Cancel', 'silkrix' ) }
 				</Button>
 				<Button
 					variant="primary"
@@ -333,7 +333,7 @@ export function FixDialog( { items, byUrl, action, close, onFixed } ) {
 					onClick={ () => submit( worksAgain ) }
 				>
 					{ worksAgain
-						? __( 'Fix anyway', 'seekfix' )
+						? __( 'Fix anyway', 'silkrix' )
 						: ACTION_LABELS[ action ] }
 				</Button>
 			</Flex>
@@ -351,7 +351,7 @@ export function fixedText( result ) {
 	const parts = [
 		sprintf(
 			/* translators: %d: number of links fixed. */
-			_n( '%d link fixed.', '%d links fixed.', result.fixed, 'seekfix' ),
+			_n( '%d link fixed.', '%d links fixed.', result.fixed, 'silkrix' ),
 			result.fixed
 		),
 	];
@@ -364,7 +364,7 @@ export function fixedText( result ) {
 					'%d URL works again and was left as is.',
 					'%d URLs work again and were left as is.',
 					result.worksAgain,
-					'seekfix'
+					'silkrix'
 				),
 				result.worksAgain
 			)
@@ -375,7 +375,7 @@ export function fixedText( result ) {
 		parts.push(
 			sprintf(
 				/* translators: 1: number of skipped items, 2: reason of the first one. */
-				__( '%1$d skipped: %2$s', 'seekfix' ),
+				__( '%1$d skipped: %2$s', 'silkrix' ),
 				result.skipped.length,
 				result.skipped[ 0 ].message
 			)

@@ -2,12 +2,12 @@
 /**
  * Tools → Broken Links screen.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix\Admin;
+namespace Silkrix\Admin;
 
-use SeekFix\Data\LinkRepository;
+use Silkrix\Data\LinkRepository;
 
 /**
  * Registers the admin screen and loads its React app.
@@ -20,17 +20,17 @@ class AdminPage {
 	/**
 	 * Menu slug.
 	 */
-	const SLUG = 'seekfix';
+	const SLUG = 'silkrix';
 
 	/**
 	 * Transient caching the number of broken URLs shown in the menu.
 	 */
-	const COUNT_TRANSIENT = 'seekfix_broken_count';
+	const COUNT_TRANSIENT = 'silkrix_broken_count';
 
 	/**
 	 * Script handle.
 	 */
-	const HANDLE = 'seekfix-admin';
+	const HANDLE = 'silkrix-admin';
 
 	/**
 	 * Screen hook suffix, set when the page is added.
@@ -45,7 +45,7 @@ class AdminPage {
 	public function register_hooks() {
 		add_action( 'admin_menu', array( $this, 'add_page' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
-		add_filter( 'plugin_action_links_' . plugin_basename( SEEKFIX_FILE ), array( $this, 'action_links' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( SILKRIX_FILE ), array( $this, 'action_links' ) );
 	}
 
 	/**
@@ -53,7 +53,7 @@ class AdminPage {
 	 */
 	public function add_page() {
 		$count = self::broken_count();
-		$title = __( 'Broken Links', 'seekfix' );
+		$title = __( 'Broken Links', 'silkrix' );
 
 		if ( $count > 0 ) {
 			$title .= sprintf(
@@ -61,12 +61,12 @@ class AdminPage {
 				$count,
 				number_format_i18n( $count ),
 				/* translators: %s: number of broken links. */
-				esc_html( sprintf( _n( '%s broken link', '%s broken links', $count, 'seekfix' ), number_format_i18n( $count ) ) )
+				esc_html( sprintf( _n( '%s broken link', '%s broken links', $count, 'silkrix' ), number_format_i18n( $count ) ) )
 			);
 		}
 
 		$this->hook = (string) add_management_page(
-			__( 'Broken Links', 'seekfix' ),
+			__( 'Broken Links', 'silkrix' ),
 			$title,
 			'manage_options',
 			self::SLUG,
@@ -89,42 +89,42 @@ class AdminPage {
 		}
 
 		$tabs = array(
-			'seekfix-overview' => array(
-				__( 'Overview', 'seekfix' ),
+			'silkrix-overview' => array(
+				__( 'Overview', 'silkrix' ),
 				array(
-					__( 'SeekFix finds broken links in your content and lets you fix them from one screen. A scan has two steps: it reads your posts and pages to collect every link, button and image, then checks each different URL once.', 'seekfix' ),
-					__( 'The checks run on your server. Nothing is sent to an external service. A link that fails is checked again later before it is marked as broken, so a site that is down for a moment is not reported.', 'seekfix' ),
+					__( 'Silkrix finds broken links in your content and lets you fix them from one screen. A scan has two steps: it reads your posts and pages to collect every link, button and image, then checks each different URL once.', 'silkrix' ),
+					__( 'The checks run on your server. Nothing is sent to an external service. A link that fails is checked again later before it is marked as broken, so a site that is down for a moment is not reported.', 'silkrix' ),
 				),
 			),
-			'seekfix-summary'  => array(
-				__( 'Summary', 'seekfix' ),
+			'silkrix-summary'  => array(
+				__( 'Summary', 'silkrix' ),
 				array(
-					__( 'Shows how many URLs are broken, cannot be verified or redirect, and the progress of the current scan. Click a count to see those links in the Links tab.', 'seekfix' ),
-					__( 'Start scan reads all the selected content. Pause stops the scan and Resume continues it where it stopped; Cancel ends it and keeps the results found so far.', 'seekfix' ),
-					__( '"Cannot verify" means the other site blocked the check or did not answer, which many large sites do with automated requests. These links may work in a browser: open them to check by hand.', 'seekfix' ),
+					__( 'Shows how many URLs are broken, cannot be verified or redirect, and the progress of the current scan. Click a count to see those links in the Links tab.', 'silkrix' ),
+					__( 'Start scan reads all the selected content. Pause stops the scan and Resume continues it where it stopped; Cancel ends it and keeps the results found so far.', 'silkrix' ),
+					__( '"Cannot verify" means the other site blocked the check or did not answer, which many large sites do with automated requests. These links may work in a browser: open them to check by hand.', 'silkrix' ),
 				),
 			),
-			'seekfix-links'    => array(
-				__( 'Links', 'seekfix' ),
+			'silkrix-links'    => array(
+				__( 'Links', 'silkrix' ),
 				array(
-					__( 'Lists each link with its status, the post it is in and its text. Filter by status, content type, domain or internal and external links, search by URL or link text, and export the list as CSV.', 'seekfix' ),
-					__( 'Fixes: Remove link keeps the text and removes the link; Remove button removes a button block; Replace URL changes the address; Update to final URL points a redirect straight to where it ends. Group by URL fixes the same URL in every post at once.', 'seekfix' ),
-					__( 'Before each fix the post gets a revision. Ignore hides a link you do not want to fix; Check again now checks it right away.', 'seekfix' ),
+					__( 'Lists each link with its status, the post it is in and its text. Filter by status, content type, domain or internal and external links, search by URL or link text, and export the list as CSV.', 'silkrix' ),
+					__( 'Fixes: Remove link keeps the text and removes the link; Remove button removes a button block; Replace URL changes the address; Update to final URL points a redirect straight to where it ends. Group by URL fixes the same URL in every post at once.', 'silkrix' ),
+					__( 'Before each fix the post gets a revision. Ignore hides a link you do not want to fix; Check again now checks it right away.', 'silkrix' ),
 				),
 			),
-			'seekfix-history'  => array(
-				__( 'History', 'seekfix' ),
+			'silkrix-history'  => array(
+				__( 'History', 'silkrix' ),
 				array(
-					__( 'Lists every fix made from the Links tab: when, by whom, in which post and what changed. Undo puts the post back as it was before the fix.', 'seekfix' ),
-					__( 'A fix can be undone only while the post is exactly as the fix left it. If the post was edited afterwards, Compare revisions opens the WordPress revisions screen so you can restore it by hand without losing those edits.', 'seekfix' ),
-					__( 'Fixes older than the period chosen in Settings are removed from the history once a day. The revisions WordPress saved stay with each post.', 'seekfix' ),
+					__( 'Lists every fix made from the Links tab: when, by whom, in which post and what changed. Undo puts the post back as it was before the fix.', 'silkrix' ),
+					__( 'A fix can be undone only while the post is exactly as the fix left it. If the post was edited afterwards, Compare revisions opens the WordPress revisions screen so you can restore it by hand without losing those edits.', 'silkrix' ),
+					__( 'Fixes older than the period chosen in Settings are removed from the history once a day. The revisions WordPress saved stay with each post.', 'silkrix' ),
 				),
 			),
-			'seekfix-settings' => array(
-				__( 'Settings', 'seekfix' ),
+			'silkrix-settings' => array(
+				__( 'Settings', 'silkrix' ),
 				array(
-					__( 'Choose the content types to scan, whether drafts are included, how often a scan runs on its own, who gets an e-mail about new broken links, how long the fix history is kept, and domain rules for sites that block checks or should never be checked.', 'seekfix' ),
-					__( 'Automatic scans use WP-Cron. If your site turns WP-Cron off, keep the Summary tab open while a scan runs, or set up a server cron job.', 'seekfix' ),
+					__( 'Choose the content types to scan, whether drafts are included, how often a scan runs on its own, who gets an e-mail about new broken links, how long the fix history is kept, and domain rules for sites that block checks or should never be checked.', 'silkrix' ),
+					__( 'Automatic scans use WP-Cron. If your site turns WP-Cron off, keep the Summary tab open while a scan runs, or set up a server cron job.', 'silkrix' ),
 				),
 			),
 		);
@@ -144,7 +144,7 @@ class AdminPage {
 	 * Prints the container the React app mounts in.
 	 */
 	public function render() {
-		echo '<div class="wrap seekfix-wrap"><h1>' . esc_html__( 'Broken Links', 'seekfix' ) . '</h1><div id="seekfix-root"></div></div>';
+		echo '<div class="wrap silkrix-wrap"><h1>' . esc_html__( 'Broken Links', 'silkrix' ) . '</h1><div id="silkrix-root"></div></div>';
 	}
 
 	/**
@@ -157,8 +157,8 @@ class AdminPage {
 			return;
 		}
 
-		$dir   = plugin_dir_path( SEEKFIX_FILE ) . 'assets/build/';
-		$url   = plugin_dir_url( SEEKFIX_FILE ) . 'assets/build/';
+		$dir   = plugin_dir_path( SILKRIX_FILE ) . 'assets/build/';
+		$url   = plugin_dir_url( SILKRIX_FILE ) . 'assets/build/';
 		$asset = is_readable( $dir . 'admin.asset.php' ) ? require $dir . 'admin.asset.php' : null;
 
 		if ( ! is_array( $asset ) ) {
@@ -170,11 +170,11 @@ class AdminPage {
 		wp_enqueue_script( self::HANDLE, $url . 'admin.js', $asset['dependencies'], $asset['version'], true );
 		wp_enqueue_style( self::HANDLE, $url . 'admin.css', array(), $asset['version'] );
 		wp_style_add_data( self::HANDLE, 'rtl', 'replace' );
-		wp_set_script_translations( self::HANDLE, 'seekfix', plugin_dir_path( SEEKFIX_FILE ) . 'languages' );
+		wp_set_script_translations( self::HANDLE, 'silkrix', plugin_dir_path( SILKRIX_FILE ) . 'languages' );
 
 		wp_add_inline_script(
 			self::HANDLE,
-			'window.seekfixAdmin = ' . wp_json_encode( $this->boot_data() ) . ';',
+			'window.silkrixAdmin = ' . wp_json_encode( $this->boot_data() ) . ';',
 			'before'
 		);
 	}
@@ -188,7 +188,7 @@ class AdminPage {
 	public function action_links( $links ) {
 		array_unshift(
 			$links,
-			sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'tools.php?page=' . self::SLUG ) ), esc_html__( 'Broken Links', 'seekfix' ) )
+			sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'tools.php?page=' . self::SLUG ) ), esc_html__( 'Broken Links', 'silkrix' ) )
 		);
 
 		return $links;

@@ -2,20 +2,20 @@
 /**
  * Plugin settings.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
 /**
- * Reads the seekfix_settings option, with defaults.
+ * Reads the silkrix_settings option, with defaults.
  */
 class Settings {
 
 	/**
 	 * Option name. Stored without autoload.
 	 */
-	const OPTION = 'seekfix_settings';
+	const OPTION = 'silkrix_settings';
 
 	/**
 	 * Post statuses scanned by default.
@@ -48,11 +48,11 @@ class Settings {
 			: $public;
 
 		/**
-		 * Filters the post types that SeekFix scans.
+		 * Filters the post types that Silkrix scans.
 		 *
 		 * @param string[] $types Post type names.
 		 */
-		return array_values( array_unique( (array) apply_filters( 'seekfix_scan_post_types', $types ) ) );
+		return array_values( array_unique( (array) apply_filters( 'silkrix_scan_post_types', $types ) ) );
 	}
 
 	/**

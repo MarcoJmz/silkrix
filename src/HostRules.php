@@ -2,10 +2,10 @@
 /**
  * Per-domain check rules.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
 /**
  * Hosts that are always unverifiable, and hosts that are excluded entirely.
@@ -47,7 +47,7 @@ class HostRules {
 		 *
 		 * @param array<string, string[]> $rules Hosts by rule: "unverifiable" and "exclude".
 		 */
-		$rules = (array) apply_filters( 'seekfix_host_rules', $rules );
+		$rules = (array) apply_filters( 'silkrix_host_rules', $rules );
 
 		$this->rules = array();
 

@@ -1,7 +1,7 @@
 {
-  "name": "seekfix",
+  "name": "silkrix",
   "private": true,
-  "description": "SeekFix – Broken Link Checker & Fixer",
+  "description": "Silkrix – Broken Link Checker & Fixer",
   "license": "GPL-2.0-or-later",
   "scripts": {
     "build": "wp-scripts build",
@@ -11,11 +11,11 @@
     "env:start": "wp-env start",
     "env:stop": "wp-env stop",
     "env:destroy": "wp-env destroy",
-    "composer": "wp-env run tests-cli --env-cwd=wp-content/plugins/seekfix composer",
-    "test:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/seekfix vendor/bin/phpunit",
-    "test:php:multisite": "wp-env run tests-cli --env-cwd=wp-content/plugins/seekfix env WP_MULTISITE=1 vendor/bin/phpunit",
-    "lint:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/seekfix vendor/bin/phpcs",
-    "i18n:pot": "wp-env run cli --env-cwd=wp-content/plugins/seekfix wp i18n make-pot . languages/seekfix.pot --slug=seekfix --domain=seekfix --exclude=node_modules,vendor,tests,assets/src,.corpus"
+    "composer": "wp-env run tests-cli --env-cwd=wp-content/plugins/silkrix composer",
+    "test:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/silkrix vendor/bin/phpunit",
+    "test:php:multisite": "wp-env run tests-cli --env-cwd=wp-content/plugins/silkrix env WP_MULTISITE=1 vendor/bin/phpunit",
+    "lint:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/silkrix vendor/bin/phpcs",
+    "i18n:pot": "wp-env run cli --env-cwd=wp-content/plugins/silkrix wp i18n make-pot . languages/silkrix.pot --slug=silkrix --domain=silkrix --exclude=node_modules,vendor,tests,assets/src,.corpus"
   },
   "devDependencies": {
     "@wordpress/api-fetch": "8.2.0",

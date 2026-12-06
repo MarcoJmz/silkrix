@@ -3,10 +3,10 @@
  * Tests for ResponseClassifier: one per row of the classification table and
  * one per step of the confirmation rule.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\ResponseClassifier as RC;
+use Silkrix\ResponseClassifier as RC;
 
 /**
  * Classification and confirmation tests.

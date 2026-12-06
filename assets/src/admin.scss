@@ -1,9 +1,9 @@
 // Tools → Broken Links. Layout only: colors and type come from WordPress.
 
-.seekfix-wrap {
+.silkrix-wrap {
 	max-width: 1400px;
 
-	.seekfix-tab {
+	.silkrix-tab {
 		padding-top: 16px;
 	}
 }
@@ -12,11 +12,11 @@
 // checked toggle moves the thumb with transform: translateX(16px), while the
 // bundled version moves it with inset-inline-start; both together push the
 // thumb onto the label.
-.seekfix-wrap .components-form-toggle.is-checked .components-form-toggle__thumb {
+.silkrix-wrap .components-form-toggle.is-checked .components-form-toggle__thumb {
 	transform: none;
 }
 
-.seekfix-stats {
+.silkrix-stats {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
 	gap: 16px;
@@ -25,12 +25,12 @@
 
 // Every card as tall as the row, with "View links" at the bottom: the Card's
 // content wrapper, the link and the body all stretch as flex columns.
-.seekfix-stat {
+.silkrix-stat {
 	display: flex;
 	flex-direction: column;
 
 	> :first-child,
-	.seekfix-stat__link,
+	.silkrix-stat__link,
 	.components-card__body {
 		display: flex;
 		flex: 1;
@@ -42,14 +42,14 @@
 	}
 }
 
-.seekfix-stat__label {
+.silkrix-stat__label {
 	color: #1e1e1e;
 	font-size: 16px;
 	font-weight: 700;
 	line-height: 1.3;
 }
 
-.seekfix-stat__value {
+.silkrix-stat__value {
 	margin-top: 6px;
 	font-size: 32px;
 	font-weight: 600;
@@ -57,18 +57,18 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.seekfix-stat.is-broken .seekfix-stat__value {
+.silkrix-stat.is-broken .silkrix-stat__value {
 	color: #b32d2e;
 }
 
-.seekfix-stat__help {
+.silkrix-stat__help {
 	margin-top: 8px;
 	color: #646970;
 	font-size: 12px;
 	line-height: 1.45;
 }
 
-.seekfix-stat.is-link {
+.silkrix-stat.is-link {
 	transition: box-shadow 0.1s ease;
 
 	&:hover,
@@ -77,7 +77,7 @@
 	}
 }
 
-.seekfix-stat__link {
+.silkrix-stat__link {
 	height: 100%;
 	color: inherit;
 	text-decoration: none;
@@ -99,7 +99,7 @@
 }
 
 // Pushed to the bottom of the card, so the links line up across the row.
-.seekfix-stat__more {
+.silkrix-stat__more {
 	display: flex;
 	align-items: center;
 	margin-top: auto;
@@ -113,11 +113,11 @@
 	}
 }
 
-.seekfix-muted {
+.silkrix-muted {
 	color: #646970;
 }
 
-.seekfix-intro {
+.silkrix-intro {
 	max-width: 760px;
 	margin: 0 0 16px;
 
@@ -127,7 +127,7 @@
 	}
 }
 
-.seekfix-progress {
+.silkrix-progress {
 	max-width: 720px;
 	margin: 16px 0;
 	border-inline-start: 4px solid var(--wp-admin-theme-color, #3858e9);
@@ -141,7 +141,7 @@
 	}
 }
 
-.seekfix-progress__title {
+.silkrix-progress__title {
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -152,17 +152,17 @@
 	}
 }
 
-.seekfix-progress__percent {
+.silkrix-progress__percent {
 	font-size: 22px;
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 }
 
-.seekfix-progress__phase {
+.silkrix-progress__phase {
 	color: #50575e;
 }
 
-.seekfix-progress__track {
+.silkrix-progress__track {
 	position: relative;
 	overflow: hidden;
 	height: 14px;
@@ -171,7 +171,7 @@
 	background: #e0e0e0;
 }
 
-.seekfix-progress__fill {
+.silkrix-progress__fill {
 	min-width: 14px;
 	height: 100%;
 	border-radius: inherit;
@@ -187,21 +187,21 @@
 	.is-running & {
 		background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.25) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.25) 50%, rgba(255, 255, 255, 0.25) 75%, transparent 75%, transparent);
 		background-size: 28px 28px;
-		animation: seekfix-stripes 1s linear infinite;
+		animation: silkrix-stripes 1s linear infinite;
 	}
 
 	// Total not known yet: a block sliding back and forth.
 	.is-indeterminate & {
 		width: 30%;
-		animation: seekfix-slide 1.4s ease-in-out infinite;
+		animation: silkrix-slide 1.4s ease-in-out infinite;
 	}
 }
 
-.seekfix-progress__meta {
+.silkrix-progress__meta {
 	font-variant-numeric: tabular-nums;
 }
 
-@keyframes seekfix-stripes {
+@keyframes silkrix-stripes {
 
 	from {
 		background-position: 28px 0;
@@ -212,7 +212,7 @@
 	}
 }
 
-@keyframes seekfix-slide {
+@keyframes silkrix-slide {
 
 	0% {
 		transform: translateX(-100%);
@@ -225,26 +225,26 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-	.seekfix-progress__fill,
-	.seekfix-progress .seekfix-progress__fill {
+	.silkrix-progress__fill,
+	.silkrix-progress .silkrix-progress__fill {
 		transition: none;
 		animation: none;
 	}
 }
 
-.seekfix-state.is-available {
+.silkrix-state.is-available {
 	color: #00a32a;
 }
 
-.seekfix-history del {
+.silkrix-history del {
 	color: #8a2424;
 }
 
-.seekfix-controls {
+.silkrix-controls {
 	margin: 16px 0;
 }
 
-.seekfix-links {
+.silkrix-links {
 	background: #fff;
 	border: 1px solid #dcdcde;
 
@@ -283,13 +283,13 @@
 		// The <col> sets the column; the cells' minimum makes the table grow
 		// past its container when the widths add up to more.
 		.dataviews-view-table col.dataviews-view-table__col-first-data {
-			width: var(--seekfix-primary-width);
+			width: var(--silkrix-primary-width);
 		}
 
 		.dataviews-view-table td:has(.dataviews-view-table__primary-column-content) {
-			width: var(--seekfix-primary-width);
-			min-width: var(--seekfix-primary-width);
-			max-width: var(--seekfix-primary-width);
+			width: var(--silkrix-primary-width);
+			min-width: var(--silkrix-primary-width);
+			max-width: var(--silkrix-primary-width);
 		}
 
 		.dataviews-view-table col.dataviews-view-table__col-actions.dataviews-view-table__col-actions {
@@ -304,7 +304,7 @@
 	}
 }
 
-.seekfix-col-resizer {
+.silkrix-col-resizer {
 	position: absolute;
 	z-index: 1;
 	top: 0;
@@ -338,32 +338,32 @@
 	}
 }
 
-.seekfix-url,
-.seekfix-break {
+.silkrix-url,
+.silkrix-break {
 	word-break: break-all;
 }
 
 // ExternalLink keeps its text on one line.
-.seekfix-url .components-external-link {
+.silkrix-url .components-external-link {
 	white-space: normal;
 }
 
 // Titles and link text wrap between words; long words still break.
-.seekfix-links td {
+.silkrix-links td {
 	overflow-wrap: anywhere;
 }
 
-.seekfix-status__label {
+.silkrix-status__label {
 	display: block;
 }
 
-.seekfix-status.is-broken .seekfix-status__label {
+.silkrix-status.is-broken .silkrix-status__label {
 	color: #b32d2e;
 	font-weight: 600;
 }
 
 // The path a link took: redirect codes, arrows, final answer.
-.seekfix-path {
+.silkrix-path {
 	display: inline-flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -381,17 +381,17 @@
 	}
 }
 
-.seekfix-path__hop {
+.silkrix-path__hop {
 	display: inline-flex;
 	align-items: center;
 	gap: 2px;
 }
 
-.seekfix-path__arrow {
+.silkrix-path__arrow {
 	fill: #8c8f94;
 }
 
-.seekfix-step {
+.silkrix-step {
 	padding: 1px 6px;
 	border-radius: 2px;
 	background: #f0f0f1;
@@ -416,19 +416,19 @@
 	}
 }
 
-.seekfix-step__name {
+.silkrix-step__name {
 	font-weight: 500;
 }
 
 // Status header: label plus an info icon with the tooltip.
-.seekfix-th-help {
+.silkrix-th-help {
 	position: relative;
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
 }
 
-.seekfix-th-help__bubble {
+.silkrix-th-help__bubble {
 	position: absolute;
 	z-index: 10;
 	top: calc(100% + 10px);
@@ -456,13 +456,13 @@
 
 	button:hover &,
 	button:focus-visible &,
-	.seekfix-th-help:hover > & {
+	.silkrix-th-help:hover > & {
 		visibility: visible;
 		opacity: 1;
 	}
 }
 
-.seekfix-th-help__icon {
+.silkrix-th-help__icon {
 	display: inline-flex;
 	cursor: help;
 
@@ -475,7 +475,7 @@
 	}
 }
 
-.seekfix-badge {
+.silkrix-badge {
 	display: inline-block;
 	margin: 4px 0 0;
 	padding: 0 6px;
@@ -485,7 +485,7 @@
 	font-size: 12px;
 }
 
-.seekfix-chain {
+.silkrix-chain {
 	margin: 0 0 16px 20px;
 
 	code {
@@ -493,15 +493,15 @@
 	}
 }
 
-.seekfix-dialog {
+.silkrix-dialog {
 	max-width: 560px;
 
-	.seekfix-dialog__buttons {
+	.silkrix-dialog__buttons {
 		margin-top: 16px;
 	}
 }
 
-.seekfix-settings {
+.silkrix-settings {
 	display: grid;
 	gap: 16px;
 	max-width: 720px;
@@ -529,14 +529,14 @@
 	}
 }
 
-.seekfix-snackbars {
+.silkrix-snackbars {
 	position: fixed;
 	bottom: 24px;
 	left: 184px;
 	z-index: 100000;
 }
 
-.seekfix-th-help__line {
+.silkrix-th-help__line {
 	display: block;
 
 	& + & {

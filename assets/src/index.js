@@ -8,7 +8,7 @@ import './admin.scss';
 
 import App from './app';
 
-const root = document.getElementById( 'seekfix-root' );
+const root = document.getElementById( 'silkrix-root' );
 
 if ( root ) {
 	createRoot( root ).render( <App /> );

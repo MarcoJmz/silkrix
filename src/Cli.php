@@ -2,12 +2,12 @@
 /**
  * WP-CLI commands.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
-use SeekFix\Data\LinkRepository;
+use Silkrix\Data\LinkRepository;
 use WP_CLI;
 
 // phpcs:disable Generic.CodeAnalysis.UnusedFunctionParameter -- WP-CLI passes ( $args, $assoc_args ) to every command.
@@ -22,7 +22,7 @@ class Cli {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp seekfix index
+	 *     wp silkrix index
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Named arguments.
@@ -57,7 +57,7 @@ class Cli {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp seekfix check --all
+	 *     wp silkrix check --all
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Named arguments.
@@ -98,7 +98,7 @@ class Cli {
 		$link  = ctype_digit( $args[0] ) ? $links->get( (int) $args[0] ) : $links->get_by_url( $args[0] );
 
 		if ( ! $link ) {
-			WP_CLI::error( 'That URL is not in the SeekFix tables. Run "wp seekfix index" first.' );
+			WP_CLI::error( 'That URL is not in the Silkrix tables. Run "wp silkrix index" first.' );
 		}
 
 		$link = ( new Checker() )->check_now( (int) $link->id );
@@ -132,7 +132,7 @@ class Cli {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp seekfix fix 42 --action=unlink --user=admin
+	 *     wp silkrix fix 42 --action=unlink --user=admin
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Named arguments.
@@ -144,7 +144,7 @@ class Cli {
 			WP_CLI::error( $result->get_error_message() );
 		}
 
-		WP_CLI::success( sprintf( 'Fixed post %d. Undo with: wp seekfix undo %d', $result['post_id'], $result['action_id'] ) );
+		WP_CLI::success( sprintf( 'Fixed post %d. Undo with: wp silkrix undo %d', $result['post_id'], $result['action_id'] ) );
 	}
 
 	/**
@@ -206,7 +206,7 @@ class Cli {
 		}
 
 		foreach ( $summary['fixed'] as $fixed ) {
-			WP_CLI::log( sprintf( 'Post %d: %d links fixed (undo: wp seekfix undo %d).', $fixed['post_id'], $fixed['instances'], $fixed['action_id'] ) );
+			WP_CLI::log( sprintf( 'Post %d: %d links fixed (undo: wp silkrix undo %d).', $fixed['post_id'], $fixed['instances'], $fixed['action_id'] ) );
 		}
 
 		foreach ( $summary['skipped'] as $skipped ) {
@@ -258,7 +258,7 @@ class Cli {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp seekfix notify
+	 *     wp silkrix notify
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Named arguments.

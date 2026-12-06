@@ -2,10 +2,10 @@
 /**
  * Plugin bootstrap.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
 /**
  * Registers hooks and services. The single entry point of the plugin.
@@ -53,7 +53,7 @@ class Plugin {
 		);
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			\WP_CLI::add_command( 'seekfix', Cli::class );
+			\WP_CLI::add_command( 'silkrix', Cli::class );
 		}
 	}
 

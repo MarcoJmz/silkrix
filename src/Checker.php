@@ -2,14 +2,14 @@
 /**
  * Link checking.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
-use SeekFix\Data\LinkRepository;
-use SeekFix\Http\HttpClient;
-use SeekFix\Http\RequestsClient;
+use Silkrix\Data\LinkRepository;
+use Silkrix\Http\HttpClient;
+use Silkrix\Http\WpHttpClient;
 
 /**
  * Checks the URLs whose next_check_at is due and saves their new status.
@@ -33,9 +33,9 @@ class Checker {
 	const BUDGET = 20;
 
 	/**
-	 * Requests in flight at once.
+	 * Requests per round. The WordPress HTTP API sends one request at a time.
 	 */
-	const PARALLEL = 4;
+	const PER_ROUND = 1;
 
 	/**
 	 * Minimum seconds between two requests to the same host.
@@ -110,7 +110,7 @@ class Checker {
 	 * @param callable|null         $sleep      Waits a number of seconds.
 	 */
 	public function __construct( $client = null, $links = null, $resolver = null, $host_rules = null, $clock = null, $sleep = null ) {
-		$this->client     = $client ? $client : new RequestsClient();
+		$this->client     = $client ? $client : new WpHttpClient();
 		$this->links      = $links ? $links : new LinkRepository();
 		$this->resolver   = $resolver ? $resolver : new InternalResolver();
 		$this->host_rules = $host_rules;
@@ -136,7 +136,7 @@ class Checker {
 	/**
 	 * Checks one URL now ("Check again now"). Same rules as a scheduled check.
 	 *
-	 * @param int $link_id Row ID in seekfix_links.
+	 * @param int $link_id Row ID in silkrix_links.
 	 * @return object|null The updated row, or null when it does not exist.
 	 */
 	public function check_now( $link_id ) {
@@ -154,7 +154,7 @@ class Checker {
 	/**
 	 * Checks a list of link rows until done or out of time.
 	 *
-	 * @param object[] $links    Rows of seekfix_links.
+	 * @param object[] $links    Rows of silkrix_links.
 	 * @param float    $deadline Unix time to stop at.
 	 * @return int Number of rows saved.
 	 */
@@ -207,7 +207,7 @@ class Checker {
 	 * The confirmation of a 404, 410 or DNS error goes straight to GET with a
 	 * plain browser User-Agent.
 	 *
-	 * @param object $link Row of seekfix_links.
+	 * @param object $link Row of silkrix_links.
 	 * @return array<string, mixed>
 	 */
 	private function new_job( $link ) {
@@ -226,7 +226,7 @@ class Checker {
 	}
 
 	/**
-	 * Sends the jobs' requests in rounds of up to PARALLEL, one per host per second.
+	 * Sends the jobs' requests in rounds of PER_ROUND, one per host per second.
 	 *
 	 * @param array $jobs     Jobs, by reference.
 	 * @param float $deadline Unix time to stop at.
@@ -274,7 +274,7 @@ class Checker {
 					'verify_ssl' => $jobs[ $key ]['verify_ssl'],
 				);
 
-				if ( count( $round ) >= self::PARALLEL ) {
+				if ( count( $round ) >= self::PER_ROUND ) {
 					break;
 				}
 			}
@@ -335,7 +335,7 @@ class Checker {
 		$retry = 'HEAD' === $job['method'] && (
 			in_array( $code, self::RETRY_WITH_GET, true )
 			|| $code >= 500
-			|| ( null !== $error && ! in_array( $error, array( 'dns', 'private_host' ), true ) )
+			|| ( null !== $error && ! in_array( $error, array( 'dns', 'private_host', 'no_curl' ), true ) )
 		);
 
 		if ( $retry ) {
@@ -396,7 +396,7 @@ class Checker {
 	/**
 	 * Saves the outcome of a check.
 	 *
-	 * @param object $link   Row of seekfix_links.
+	 * @param object $link   Row of silkrix_links.
 	 * @param string $kind   ResponseClassifier kind.
 	 * @param array  $result Fetch result.
 	 */
@@ -430,7 +430,7 @@ class Checker {
 	 * @return string
 	 */
 	public static function user_agent() {
-		return self::browser_user_agent() . ' SeekFix/' . ( defined( 'SEEKFIX_VERSION' ) ? SEEKFIX_VERSION : '0' ) . ' (+https://github.com/MarcoJmz/seekfix)';
+		return self::browser_user_agent() . ' Silkrix/' . ( defined( 'SILKRIX_VERSION' ) ? SILKRIX_VERSION : '0' ) . ' (+https://github.com/MarcoJmz/silkrix)';
 	}
 
 	/**

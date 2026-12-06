@@ -2,15 +2,15 @@
 /**
  * Scripted HttpClient for tests.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\Http\HttpClient;
+use Silkrix\Http\HttpClient;
 
 /**
  * Answers requests from a script and records every request it receives.
  */
-class SeekFix_Test_Http_Client implements HttpClient {
+class Silkrix_Test_Http_Client implements HttpClient {
 
 	/**
 	 * Responses by "METHOD url", or by "url" for any method. A list is consumed in order.
@@ -36,7 +36,7 @@ class SeekFix_Test_Http_Client implements HttpClient {
 	/**
 	 * Optional clock advanced on every round, to simulate request time.
 	 *
-	 * @var SeekFix_Test_Clock|null
+	 * @var Silkrix_Test_Clock|null
 	 */
 	private $clock;
 
@@ -44,7 +44,7 @@ class SeekFix_Test_Http_Client implements HttpClient {
 	 * Creates the client.
 	 *
 	 * @param array                   $script Responses (see $script).
-	 * @param SeekFix_Test_Clock|null $clock  Clock to advance by 0.2 s per round.
+	 * @param Silkrix_Test_Clock|null $clock  Clock to advance by 0.2 s per round.
 	 */
 	public function __construct( array $script, $clock = null ) {
 		$this->script = $script;

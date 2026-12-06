@@ -13,10 +13,10 @@ import HistoryTab from './history';
 import SettingsTab from './settings';
 
 const TABS = [
-	{ name: 'summary', title: __( 'Summary', 'seekfix' ) },
-	{ name: 'links', title: __( 'Links', 'seekfix' ) },
-	{ name: 'history', title: __( 'History', 'seekfix' ) },
-	{ name: 'settings', title: __( 'Settings', 'seekfix' ) },
+	{ name: 'summary', title: __( 'Summary', 'silkrix' ) },
+	{ name: 'links', title: __( 'Links', 'silkrix' ) },
+	{ name: 'history', title: __( 'History', 'silkrix' ) },
+	{ name: 'settings', title: __( 'Settings', 'silkrix' ) },
 ];
 
 /**
@@ -52,13 +52,13 @@ export default function App() {
 		<NoticesProvider>
 			<TabPanel
 				key={ mount }
-				className="seekfix-tabs"
+				className="silkrix-tabs"
 				tabs={ TABS }
 				initialTabName={ initialTab() }
 				onSelect={ rememberTab }
 			>
 				{ ( tab ) => (
-					<div className="seekfix-tab">
+					<div className="silkrix-tab">
 						{ tab.name === 'summary' && (
 							<SummaryTab onOpenLinks={ openLinks } />
 						) }

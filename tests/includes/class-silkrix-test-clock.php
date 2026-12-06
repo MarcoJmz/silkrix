@@ -2,13 +2,13 @@
 /**
  * Controllable clock for tests.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
 /**
  * Controllable clock for Checker tests.
  */
-class SeekFix_Test_Clock {
+class Silkrix_Test_Clock {
 
 	/**
 	 * Current time.

@@ -1,5 +1,5 @@
 /**
- * History tab: every fix SeekFix made, newest first, with Undo.
+ * History tab: every fix Silkrix made, newest first, with Undo.
  *
  * A fix can be undone while the post is exactly as the fix left it. After
  * someone edits the post, the row links to the revisions instead.
@@ -16,11 +16,11 @@ import { formatDate } from './labels';
 import { useNotify } from './notices';
 
 const STATES = {
-	available: __( 'Can be undone', 'seekfix' ),
-	undone: __( 'Undone', 'seekfix' ),
-	edited: __( 'Post edited since', 'seekfix' ),
-	no_post: __( 'Post deleted', 'seekfix' ),
-	no_snapshot: __( 'Revision deleted', 'seekfix' ),
+	available: __( 'Can be undone', 'silkrix' ),
+	undone: __( 'Undone', 'silkrix' ),
+	edited: __( 'Post edited since', 'silkrix' ),
+	no_post: __( 'Post deleted', 'silkrix' ),
+	no_snapshot: __( 'Revision deleted', 'silkrix' ),
 };
 
 const DEFAULT_VIEW = {
@@ -51,20 +51,20 @@ const DEFAULT_VIEW = {
 function Change( { item } ) {
 	return (
 		<span>
-			<del className="seekfix-break">{ item.old_url }</del>
+			<del className="silkrix-break">{ item.old_url }</del>
 			{ item.new_url ? (
 				<>
 					{ ' → ' }
-					<span className="seekfix-url">
+					<span className="silkrix-url">
 						<ExternalLink href={ item.new_url }>
 							{ item.new_url }
 						</ExternalLink>
 					</span>
 				</>
 			) : (
-				<span className="seekfix-muted">
+				<span className="silkrix-muted">
 					{ ' → ' }
-					{ __( 'link removed', 'seekfix' ) }
+					{ __( 'link removed', 'silkrix' ) }
 				</span>
 			) }
 		</span>
@@ -93,16 +93,16 @@ function State( { item, busy, onUndo } ) {
 				disabled={ busy }
 				onClick={ () => onUndo( [ item ] ) }
 			>
-				{ __( 'Undo', 'seekfix' ) }
+				{ __( 'Undo', 'silkrix' ) }
 			</Button>
 		);
 	}
 
 	return (
-		<span className={ `seekfix-state is-${ item.state }` }>
+		<span className={ `silkrix-state is-${ item.state }` }>
 			{ STATES[ item.state ] || item.state }
 			{ item.undone_at && (
-				<span className="seekfix-muted">
+				<span className="silkrix-muted">
 					{ ' · ' }
 					{ formatDate( item.undone_at ) }
 				</span>
@@ -111,7 +111,7 @@ function State( { item, busy, onUndo } ) {
 				<>
 					<br />
 					<ExternalLink href={ item.revisions_url }>
-						{ __( 'Compare revisions', 'seekfix' ) }
+						{ __( 'Compare revisions', 'silkrix' ) }
 					</ExternalLink>
 				</>
 			) }
@@ -129,38 +129,38 @@ function State( { item, busy, onUndo } ) {
 const buildFields = ( busy, onUndo ) => [
 	{
 		id: 'post_title',
-		label: __( 'Post', 'seekfix' ),
+		label: __( 'Post', 'silkrix' ),
 		enableHiding: false,
 		enableSorting: false,
 		render: EditLink,
 	},
 	{
 		id: 'created_at',
-		label: __( 'Date', 'seekfix' ),
+		label: __( 'Date', 'silkrix' ),
 		enableSorting: false,
 		render: ( { item } ) => formatDate( item.created_at ),
 	},
 	{
 		id: 'action',
-		label: __( 'Fix', 'seekfix' ),
+		label: __( 'Fix', 'silkrix' ),
 		enableSorting: false,
 		render: ( { item } ) => ACTION_LABELS[ item.action ] || item.action,
 	},
 	{
 		id: 'change',
-		label: __( 'Change', 'seekfix' ),
+		label: __( 'Change', 'silkrix' ),
 		enableSorting: false,
 		render: Change,
 	},
 	{
 		id: 'user',
-		label: __( 'By', 'seekfix' ),
+		label: __( 'By', 'silkrix' ),
 		enableSorting: false,
 		render: ( { item } ) => item.user,
 	},
 	{
 		id: 'state',
-		label: __( 'Undo', 'seekfix' ),
+		label: __( 'Undo', 'silkrix' ),
 		enableSorting: false,
 		render: ( { item } ) => (
 			<State item={ item } busy={ busy } onUndo={ onUndo } />
@@ -206,7 +206,7 @@ export default function HistoryTab() {
 					await api.undo( item.id );
 				}
 
-				notify( __( 'Change undone.', 'seekfix' ) );
+				notify( __( 'Change undone.', 'silkrix' ) );
 			} catch ( error ) {
 				const link = error.data && error.data.revisions_url;
 
@@ -215,7 +215,7 @@ export default function HistoryTab() {
 					actions: link
 						? [
 								{
-									label: __( 'Compare revisions', 'seekfix' ),
+									label: __( 'Compare revisions', 'silkrix' ),
 									url: link,
 								},
 							]
@@ -238,7 +238,7 @@ export default function HistoryTab() {
 		() => [
 			{
 				id: 'undo',
-				label: __( 'Undo', 'seekfix' ),
+				label: __( 'Undo', 'silkrix' ),
 				supportsBulk: true,
 				isEligible: ( item ) => item.state === 'available',
 				callback: undo,
@@ -253,17 +253,17 @@ export default function HistoryTab() {
 				<p>
 					{ __(
 						'Every fix made from the Links tab is listed here, newest first. Undo puts the post back as it was before the fix.',
-						'seekfix'
+						'silkrix'
 					) }
 				</p>
-				<p className="seekfix-muted">
+				<p className="silkrix-muted">
 					{ __(
 						'A fix can be undone only while the post is exactly as the fix left it. If someone edited the post afterwards, use Compare revisions to restore it by hand, so their changes are not lost.',
-						'seekfix'
+						'silkrix'
 					) }
 				</p>
 			</Intro>
-			<div className="seekfix-links seekfix-history">
+			<div className="silkrix-links silkrix-history">
 				<DataViews
 					view={ view }
 					onChangeView={ setView }
@@ -282,7 +282,7 @@ export default function HistoryTab() {
 						<p>
 							{ __(
 								'No fixes yet. Links you fix from the Links tab appear here.',
-								'seekfix'
+								'silkrix'
 							) }
 						</p>
 					}

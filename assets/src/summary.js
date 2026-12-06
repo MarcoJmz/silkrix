@@ -25,7 +25,7 @@ import { useNotify } from './notices';
 
 const POLL_MS = 5000;
 
-const { cronDisabled = false } = window.seekfixAdmin || {};
+const { cronDisabled = false } = window.silkrixAdmin || {};
 
 /**
  * One count card. With a status, the whole card links to the Links tab
@@ -43,17 +43,17 @@ const { cronDisabled = false } = window.seekfixAdmin || {};
 function Stat( { label, help, value, tone = '', status, onOpen } ) {
 	const body = (
 		<>
-			<div className="seekfix-stat__label">{ label }</div>
-			<div className="seekfix-stat__value">
+			<div className="silkrix-stat__label">{ label }</div>
+			<div className="silkrix-stat__value">
 				{ Number( value || 0 ).toLocaleString() }
 			</div>
-			{ help && <div className="seekfix-stat__help">{ help }</div> }
+			{ help && <div className="silkrix-stat__help">{ help }</div> }
 		</>
 	);
 
 	if ( ! status ) {
 		return (
-			<Card className={ `seekfix-stat ${ tone }` } size="small">
+			<Card className={ `silkrix-stat ${ tone }` } size="small">
 				<CardBody>{ body }</CardBody>
 			</Card>
 		);
@@ -77,16 +77,16 @@ function Stat( { label, help, value, tone = '', status, onOpen } ) {
 	};
 
 	return (
-		<Card className={ `seekfix-stat is-link ${ tone }` } size="small">
+		<Card className={ `silkrix-stat is-link ${ tone }` } size="small">
 			<a
-				className="seekfix-stat__link"
+				className="silkrix-stat__link"
 				href={ linksUrl( status ) }
 				onClick={ open }
 			>
 				<CardBody>
 					{ body }
-					<span className="seekfix-stat__more">
-						{ __( 'View links', 'seekfix' ) }
+					<span className="silkrix-stat__more">
+						{ __( 'View links', 'silkrix' ) }
 						<Icon icon={ chevronRight } size={ 16 } />
 					</span>
 				</CardBody>
@@ -143,7 +143,7 @@ function formatDuration( seconds ) {
 	if ( hours > 0 ) {
 		return sprintf(
 			/* translators: 1: hours, 2: minutes. */
-			__( '%1$d h %2$02d min', 'seekfix' ),
+			__( '%1$d h %2$02d min', 'silkrix' ),
 			hours,
 			minutes
 		);
@@ -152,7 +152,7 @@ function formatDuration( seconds ) {
 	if ( minutes > 0 ) {
 		return sprintf(
 			/* translators: 1: minutes, 2: seconds. */
-			__( '%1$d min %2$02d s', 'seekfix' ),
+			__( '%1$d min %2$02d s', 'silkrix' ),
 			minutes,
 			rest
 		);
@@ -160,7 +160,7 @@ function formatDuration( seconds ) {
 
 	return sprintf(
 		/* translators: %d: seconds. */
-		__( '%d s', 'seekfix' ),
+		__( '%d s', 'silkrix' ),
 		rest
 	);
 }
@@ -186,8 +186,8 @@ function ScanProgress( { scan, working } ) {
 	const elapsed = useElapsed( scan.started_at, running );
 
 	const phase = extracting
-		? __( 'Step 1 of 2: reading your posts and pages', 'seekfix' )
-		: __( 'Step 2 of 2: checking each URL', 'seekfix' );
+		? __( 'Step 1 of 2: reading your posts and pages', 'silkrix' )
+		: __( 'Step 2 of 2: checking each URL', 'silkrix' );
 
 	const count = extracting
 		? sprintf(
@@ -196,7 +196,7 @@ function ScanProgress( { scan, working } ) {
 					'%1$s of %2$s post read',
 					'%1$s of %2$s posts read',
 					total,
-					'seekfix'
+					'silkrix'
 				),
 				done.toLocaleString(),
 				total.toLocaleString()
@@ -207,7 +207,7 @@ function ScanProgress( { scan, working } ) {
 					'%1$s of %2$s URL checked',
 					'%1$s of %2$s URLs checked',
 					total,
-					'seekfix'
+					'silkrix'
 				),
 				done.toLocaleString(),
 				total.toLocaleString()
@@ -215,32 +215,32 @@ function ScanProgress( { scan, working } ) {
 
 	return (
 		<Card
-			className={ `seekfix-progress ${
+			className={ `silkrix-progress ${
 				running ? 'is-running' : 'is-paused'
 			}` }
 		>
 			<CardBody>
 				<Flex justify="space-between" align="center">
-					<div className="seekfix-progress__title">
+					<div className="silkrix-progress__title">
 						{ running && <Spinner /> }
 						<strong>
 							{ running
-								? __( 'Scan in progress', 'seekfix' )
-								: __( 'Scan paused', 'seekfix' ) }
+								? __( 'Scan in progress', 'silkrix' )
+								: __( 'Scan paused', 'silkrix' ) }
 						</strong>
 					</div>
 					{ known && (
-						<span className="seekfix-progress__percent">
+						<span className="silkrix-progress__percent">
 							{ Math.floor( percent ) }%
 						</span>
 					) }
 				</Flex>
 
-				<p className="seekfix-progress__phase">{ phase }</p>
+				<p className="silkrix-progress__phase">{ phase }</p>
 
 				<div
 					className={
-						'seekfix-progress__track' +
+						'silkrix-progress__track' +
 						( known ? '' : ' is-indeterminate' )
 					}
 					role="progressbar"
@@ -250,7 +250,7 @@ function ScanProgress( { scan, working } ) {
 					aria-valuenow={ known ? Math.floor( percent ) : undefined }
 				>
 					<div
-						className="seekfix-progress__fill"
+						className="silkrix-progress__fill"
 						style={ known ? { width: `${ percent }%` } : undefined }
 					/>
 				</div>
@@ -258,32 +258,32 @@ function ScanProgress( { scan, working } ) {
 				<Flex
 					justify="space-between"
 					wrap
-					className="seekfix-progress__meta"
+					className="silkrix-progress__meta"
 				>
 					<span aria-live="polite">
 						{ known
 							? count
-							: __( 'Counting what to scan…', 'seekfix' ) }
+							: __( 'Counting what to scan…', 'silkrix' ) }
 					</span>
-					<span className="seekfix-muted">
+					<span className="silkrix-muted">
 						{ running &&
 							working &&
-							__( 'Working…', 'seekfix' ) + ' · ' }
+							__( 'Working…', 'silkrix' ) + ' · ' }
 						{ running &&
 							elapsed !== null &&
 							sprintf(
 								/* translators: %s: time since the scan started, like "4 min 20 s". */
-								__( 'Running for %s', 'seekfix' ),
+								__( 'Running for %s', 'silkrix' ),
 								formatDuration( elapsed )
 							) }
 					</span>
 				</Flex>
 
 				{ ! running && (
-					<p className="seekfix-muted">
+					<p className="silkrix-muted">
 						{ __(
 							'Nothing is checked while the scan is paused. Resume it to continue where it stopped.',
-							'seekfix'
+							'silkrix'
 						) }
 					</p>
 				) }
@@ -368,12 +368,12 @@ export default function SummaryTab( { onOpenLinks } ) {
 	const neverScanned = ! scan.last_finished_at && scan.status === 'idle';
 
 	return (
-		<div className="seekfix-summary">
+		<div className="silkrix-summary">
 			<Intro>
 				<p>
 					{ __(
-						'SeekFix reads your posts and pages, then checks every link, button and image in them. Broken links are listed in the Links tab, where you can fix them without opening each post.',
-						'seekfix'
+						'Silkrix reads your posts and pages, then checks every link, button and image in them. Broken links are listed in the Links tab, where you can fix them without opening each post.',
+						'silkrix'
 					) }
 				</p>
 			</Intro>
@@ -382,17 +382,17 @@ export default function SummaryTab( { onOpenLinks } ) {
 				<Notice status="info" isDismissible={ false }>
 					{ __(
 						'No scan yet. Start one to find the broken links in your posts and pages. It runs on your server and sends nothing to any external service.',
-						'seekfix'
+						'silkrix'
 					) }
 				</Notice>
 			) }
 
-			<div className="seekfix-stats">
+			<div className="silkrix-stats">
 				<Stat
-					label={ __( 'Broken', 'seekfix' ) }
+					label={ __( 'Broken', 'silkrix' ) }
 					help={ __(
 						'Not found or gone, confirmed by a second check.',
-						'seekfix'
+						'silkrix'
 					) }
 					value={ counts.broken }
 					tone="is-broken"
@@ -400,35 +400,35 @@ export default function SummaryTab( { onOpenLinks } ) {
 					onOpen={ onOpenLinks }
 				/>
 				<Stat
-					label={ __( 'Cannot verify', 'seekfix' ) }
+					label={ __( 'Cannot verify', 'silkrix' ) }
 					help={ __(
 						'The site blocked the check or did not answer. Open them to check by hand.',
-						'seekfix'
+						'silkrix'
 					) }
 					value={ counts.unverifiable }
 					status="unverifiable"
 					onOpen={ onOpenLinks }
 				/>
 				<Stat
-					label={ __( 'Redirects', 'seekfix' ) }
+					label={ __( 'Redirects', 'silkrix' ) }
 					help={ __(
 						'They work, but go through another address first.',
-						'seekfix'
+						'silkrix'
 					) }
 					value={ counts.redirect }
 					status="redirect"
 					onOpen={ onOpenLinks }
 				/>
 				<Stat
-					label={ __( 'Checked', 'seekfix' ) }
-					help={ __( 'Different URLs checked so far.', 'seekfix' ) }
+					label={ __( 'Checked', 'silkrix' ) }
+					help={ __( 'Different URLs checked so far.', 'silkrix' ) }
 					value={ checked }
 				/>
 				<Stat
-					label={ __( 'Waiting to be checked', 'seekfix' ) }
+					label={ __( 'Waiting to be checked', 'silkrix' ) }
 					help={ __(
 						'Found in your content, not checked yet.',
-						'seekfix'
+						'silkrix'
 					) }
 					value={ counts.pending }
 				/>
@@ -438,7 +438,7 @@ export default function SummaryTab( { onOpenLinks } ) {
 				<ScanProgress scan={ scan } working={ working } />
 			) }
 
-			<Flex justify="flex-start" gap={ 2 } className="seekfix-controls">
+			<Flex justify="flex-start" gap={ 2 } className="silkrix-controls">
 				{ scan.status === 'idle' && (
 					<Button
 						variant="primary"
@@ -447,8 +447,8 @@ export default function SummaryTab( { onOpenLinks } ) {
 						onClick={ () => control( 'start' ) }
 					>
 						{ neverScanned
-							? __( 'Start scan', 'seekfix' )
-							: __( 'Scan again', 'seekfix' ) }
+							? __( 'Start scan', 'silkrix' )
+							: __( 'Scan again', 'silkrix' ) }
 					</Button>
 				) }
 				{ scan.status === 'running' && (
@@ -457,7 +457,7 @@ export default function SummaryTab( { onOpenLinks } ) {
 						disabled={ busy }
 						onClick={ () => control( 'pause' ) }
 					>
-						{ __( 'Pause', 'seekfix' ) }
+						{ __( 'Pause', 'silkrix' ) }
 					</Button>
 				) }
 				{ scan.status === 'paused' && (
@@ -466,7 +466,7 @@ export default function SummaryTab( { onOpenLinks } ) {
 						disabled={ busy }
 						onClick={ () => control( 'resume' ) }
 					>
-						{ __( 'Resume', 'seekfix' ) }
+						{ __( 'Resume', 'silkrix' ) }
 					</Button>
 				) }
 				{ scan.status !== 'idle' && (
@@ -476,39 +476,39 @@ export default function SummaryTab( { onOpenLinks } ) {
 						disabled={ busy }
 						onClick={ () => control( 'cancel' ) }
 					>
-						{ __( 'Cancel', 'seekfix' ) }
+						{ __( 'Cancel', 'silkrix' ) }
 					</Button>
 				) }
 			</Flex>
 
 			{ scan.last_finished_at && (
-				<p className="seekfix-muted">
+				<p className="silkrix-muted">
 					{ sprintf(
 						/* translators: %s: date and time. */
-						__( 'Last scan finished: %s', 'seekfix' ),
+						__( 'Last scan finished: %s', 'silkrix' ),
 						formatDate( scan.last_finished_at )
 					) }
 				</p>
 			) }
 			{ nextScanAt && scan.status === 'idle' && (
-				<p className="seekfix-muted">
+				<p className="silkrix-muted">
 					{ sprintf(
 						/* translators: %s: date and time. */
-						__( 'Next automatic scan: %s', 'seekfix' ),
+						__( 'Next automatic scan: %s', 'silkrix' ),
 						formatDate( nextScanAt )
 					) }
 				</p>
 			) }
 			{ running && (
-				<p className="seekfix-muted">
+				<p className="silkrix-muted">
 					{ cronDisabled
 						? __(
 								'Keep this screen open until the scan finishes. Links that fail once are checked again before they are marked broken.',
-								'seekfix'
+								'silkrix'
 							)
 						: __(
 								'You can leave this screen: the scan continues in the background, more slowly. Links that fail once are checked again before they are marked broken.',
-								'seekfix'
+								'silkrix'
 							) }
 				</p>
 			) }

@@ -1,5 +1,5 @@
 {
-  "name": "seekfix/seekfix",
+  "name": "silkrix/silkrix",
   "description": "Broken link checker and fixer for WordPress.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
@@ -15,7 +15,7 @@
   },
   "autoload": {
     "psr-4": {
-      "SeekFix\\": "src/"
+      "Silkrix\\": "src/"
     }
   },
   "config": {
@@ -31,6 +31,6 @@
     "lint": "phpcs",
     "lint:fix": "phpcbf",
     "test": "phpunit",
-    "makepot": "wp i18n make-pot . languages/seekfix.pot"
+    "makepot": "wp i18n make-pot . languages/silkrix.pot"
   }
 }

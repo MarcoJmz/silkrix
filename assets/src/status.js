@@ -15,22 +15,22 @@ import { STATUSES, answerOf, labelOf } from './labels';
  * Short meaning of the HTTP codes users meet most.
  */
 const CODE_NAMES = {
-	200: __( 'OK', 'seekfix' ),
-	301: __( 'Moved', 'seekfix' ),
-	302: __( 'Moved for now', 'seekfix' ),
-	303: __( 'See other', 'seekfix' ),
-	307: __( 'Moved for now', 'seekfix' ),
-	308: __( 'Moved', 'seekfix' ),
-	400: __( 'Bad request', 'seekfix' ),
-	401: __( 'Login required', 'seekfix' ),
-	403: __( 'Access denied', 'seekfix' ),
-	404: __( 'Not found', 'seekfix' ),
-	410: __( 'Gone', 'seekfix' ),
-	429: __( 'Too many requests', 'seekfix' ),
-	500: __( 'Server error', 'seekfix' ),
-	502: __( 'Bad gateway', 'seekfix' ),
-	503: __( 'Unavailable', 'seekfix' ),
-	504: __( 'Gateway timeout', 'seekfix' ),
+	200: __( 'OK', 'silkrix' ),
+	301: __( 'Moved', 'silkrix' ),
+	302: __( 'Moved for now', 'silkrix' ),
+	303: __( 'See other', 'silkrix' ),
+	307: __( 'Moved for now', 'silkrix' ),
+	308: __( 'Moved', 'silkrix' ),
+	400: __( 'Bad request', 'silkrix' ),
+	401: __( 'Login required', 'silkrix' ),
+	403: __( 'Access denied', 'silkrix' ),
+	404: __( 'Not found', 'silkrix' ),
+	410: __( 'Gone', 'silkrix' ),
+	429: __( 'Too many requests', 'silkrix' ),
+	500: __( 'Server error', 'silkrix' ),
+	502: __( 'Bad gateway', 'silkrix' ),
+	503: __( 'Unavailable', 'silkrix' ),
+	504: __( 'Gateway timeout', 'silkrix' ),
 };
 
 /**
@@ -48,7 +48,7 @@ function describe( code ) {
 
 	return sprintf(
 		/* translators: 1: HTTP code, 2: its meaning, like "Not found". */
-		__( '%1$s (%2$s)', 'seekfix' ),
+		__( '%1$s (%2$s)', 'silkrix' ),
 		code,
 		name
 	);
@@ -65,7 +65,7 @@ function pathText( hops, final ) {
 	if ( hops.length === 0 ) {
 		return sprintf(
 			/* translators: %s: answer, like "404" or "Timed out". */
-			__( 'Last answer from the server: %s.', 'seekfix' ),
+			__( 'Last answer from the server: %s.', 'silkrix' ),
 			describe( final )
 		);
 	}
@@ -75,7 +75,7 @@ function pathText( hops, final ) {
 			/* translators: 1: redirect code, like "301", 2: final answer. */
 			__(
 				'The link answers %1$s and sends visitors to another address, which answers %2$s.',
-				'seekfix'
+				'silkrix'
 			),
 			describe( hops[ 0 ] ),
 			describe( final )
@@ -86,7 +86,7 @@ function pathText( hops, final ) {
 		/* translators: 1: number of redirects, 2: redirect codes, like "301, 302", 3: final answer. */
 		__(
 			'The link sends visitors through %1$d other addresses (%2$s). The last one answers %3$s.',
-			'seekfix'
+			'silkrix'
 		),
 		hops.length,
 		hops.join( ', ' ),
@@ -106,9 +106,9 @@ function Step( { text, final } ) {
 	const name = final && CODE_NAMES[ text ];
 
 	return (
-		<span className={ `seekfix-step${ final ? ' is-final' : '' }` }>
+		<span className={ `silkrix-step${ final ? ' is-final' : '' }` }>
 			{ text }
-			{ name && <span className="seekfix-step__name"> { name }</span> }
+			{ name && <span className="silkrix-step__name"> { name }</span> }
 		</span>
 	);
 }
@@ -128,18 +128,18 @@ export function StatusCell( { item } ) {
 	const final = answerOf( item );
 
 	return (
-		<span className={ `seekfix-status is-${ status }` }>
-			<span className="seekfix-status__label">
+		<span className={ `silkrix-status is-${ status }` }>
+			<span className="silkrix-status__label">
 				{ labelOf( STATUSES, status ) }
 			</span>
 			{ ( final || hops.length > 0 ) && (
 				<Tooltip text={ pathText( hops, final || '?' ) }>
-					<span className="seekfix-path" tabIndex={ 0 }>
+					<span className="silkrix-path" tabIndex={ 0 }>
 						{ hops.map( ( code, index ) => (
-							<span key={ index } className="seekfix-path__hop">
+							<span key={ index } className="silkrix-path__hop">
 								<Step text={ String( code ) } />
 								<Icon
-									className="seekfix-path__arrow"
+									className="silkrix-path__arrow"
 									icon={ arrowRight }
 									size={ 16 }
 								/>
@@ -150,8 +150,8 @@ export function StatusCell( { item } ) {
 				</Tooltip>
 			) }
 			{ item.ssl_invalid && item.error_code !== 'ssl' && (
-				<span className="seekfix-badge">
-					{ __( 'Invalid certificate', 'seekfix' ) }
+				<span className="silkrix-badge">
+					{ __( 'Invalid certificate', 'silkrix' ) }
 				</span>
 			) }
 		</span>
@@ -166,24 +166,24 @@ export function StatusCell( { item } ) {
 export function StatusHeader() {
 	const lines = [
 		[
-			__( 'Broken:', 'seekfix' ),
+			__( 'Broken:', 'silkrix' ),
 			__(
 				'the page is missing, confirmed by a second check.',
-				'seekfix'
+				'silkrix'
 			),
 		],
 		[
-			__( 'Cannot verify:', 'seekfix' ),
+			__( 'Cannot verify:', 'silkrix' ),
 			__(
 				'the site blocked the check or did not answer. Open the link to check it by hand.',
-				'seekfix'
+				'silkrix'
 			),
 		],
 		[
-			__( 'Redirect:', 'seekfix' ),
+			__( 'Redirect:', 'silkrix' ),
 			__(
 				'the link works, but goes through another address first.',
-				'seekfix'
+				'silkrix'
 			),
 		],
 	];
@@ -192,27 +192,27 @@ export function StatusHeader() {
 	// Tooltip, and a nested Tooltip does not show. So the bubble is plain
 	// CSS: it shows while the button is hovered or has keyboard focus.
 	return (
-		<span className="seekfix-th-help">
-			{ __( 'Status', 'seekfix' ) }
-			<span className="seekfix-th-help__icon">
+		<span className="silkrix-th-help">
+			{ __( 'Status', 'silkrix' ) }
+			<span className="silkrix-th-help__icon">
 				<Icon icon={ info } size={ 18 } />
 			</span>
-			<span className="seekfix-th-help__bubble" role="tooltip">
-				<span className="seekfix-th-help__line">
+			<span className="silkrix-th-help__bubble" role="tooltip">
+				<span className="silkrix-th-help__line">
 					{ __(
 						'Result of the last check of each link.',
-						'seekfix'
+						'silkrix'
 					) }
 				</span>
 				{ lines.map( ( [ term, text ] ) => (
-					<span key={ term } className="seekfix-th-help__line">
+					<span key={ term } className="silkrix-th-help__line">
 						<strong>{ term }</strong> { text }
 					</span>
 				) ) }
-				<span className="seekfix-th-help__line">
+				<span className="silkrix-th-help__line">
 					{ __(
 						'Below, the server answers in order: 301 → 200 means the link was redirected, then the page loaded.',
-						'seekfix'
+						'silkrix'
 					) }
 				</span>
 			</span>

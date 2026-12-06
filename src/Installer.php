@@ -2,10 +2,10 @@
 /**
  * Tables, requirements and schema upgrades.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
 /**
  * Creates and upgrades the plugin tables.
@@ -17,14 +17,14 @@ namespace SeekFix;
 class Installer {
 
 	/**
-	 * Schema version stored in the seekfix_db_version option.
+	 * Schema version stored in the silkrix_db_version option.
 	 */
 	const DB_VERSION = '3';
 
 	/**
 	 * Option that stores the installed schema version.
 	 */
-	const DB_VERSION_OPTION = 'seekfix_db_version';
+	const DB_VERSION_OPTION = 'silkrix_db_version';
 
 	/**
 	 * Minimum versions checked on activation.
@@ -43,10 +43,10 @@ class Installer {
 		$problems = self::requirement_problems();
 
 		if ( ! empty( $problems ) ) {
-			deactivate_plugins( plugin_basename( SEEKFIX_FILE ) );
+			deactivate_plugins( plugin_basename( SILKRIX_FILE ) );
 			wp_die(
-				'<p>' . esc_html__( 'SeekFix could not be activated:', 'seekfix' ) . '</p><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $problems ) ) . '</li></ul>',
-				esc_html__( 'Plugin activation failed', 'seekfix' ),
+				'<p>' . esc_html__( 'Silkrix could not be activated:', 'silkrix' ) . '</p><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $problems ) ) . '</li></ul>',
+				esc_html__( 'Plugin activation failed', 'silkrix' ),
 				array( 'back_link' => true )
 			);
 		}
@@ -174,7 +174,7 @@ CREATE TABLE {$actions} (
 	public static function table( $name ) {
 		global $wpdb;
 
-		return $wpdb->prefix . 'seekfix_' . $name;
+		return $wpdb->prefix . 'silkrix_' . $name;
 	}
 
 	/**
@@ -189,12 +189,12 @@ CREATE TABLE {$actions} (
 
 		if ( version_compare( $wp_version, self::MIN_WP, '<' ) ) {
 			/* translators: 1: required WordPress version, 2: installed version. */
-			$problems[] = sprintf( __( 'WordPress %1$s or later is required. This site runs %2$s.', 'seekfix' ), self::MIN_WP, $wp_version );
+			$problems[] = sprintf( __( 'WordPress %1$s or later is required. This site runs %2$s.', 'silkrix' ), self::MIN_WP, $wp_version );
 		}
 
 		if ( version_compare( PHP_VERSION, self::MIN_PHP, '<' ) ) {
 			/* translators: 1: required PHP version, 2: installed version. */
-			$problems[] = sprintf( __( 'PHP %1$s or later is required. This server runs %2$s.', 'seekfix' ), self::MIN_PHP, PHP_VERSION );
+			$problems[] = sprintf( __( 'PHP %1$s or later is required. This server runs %2$s.', 'silkrix' ), self::MIN_PHP, PHP_VERSION );
 		}
 
 		$server = method_exists( $wpdb, 'db_server_info' ) ? (string) $wpdb->db_server_info() : '';
@@ -210,7 +210,7 @@ CREATE TABLE {$actions} (
 		if ( $db && version_compare( $db, $min, '<' ) ) {
 			$problems[] = sprintf(
 				/* translators: 1: database name (MySQL or MariaDB), 2: required version, 3: installed version. */
-				__( '%1$s %2$s or later is required. This server runs %3$s.', 'seekfix' ),
+				__( '%1$s %2$s or later is required. This server runs %3$s.', 'silkrix' ),
 				$is_ma ? 'MariaDB' : 'MySQL',
 				$min,
 				$db

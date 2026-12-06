@@ -2,14 +2,14 @@
 /**
  * Fixes broken links in post content.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
-use SeekFix\Data\ActionRepository;
-use SeekFix\Data\InstanceRepository;
-use SeekFix\Data\LinkRepository;
+use Silkrix\Data\ActionRepository;
+use Silkrix\Data\InstanceRepository;
+use Silkrix\Data\LinkRepository;
 use WP_Error;
 use WP_Post;
 
@@ -19,7 +19,7 @@ use WP_Post;
  * Each fix checks permissions and the post lock, checks the URL again,
  * makes sure the post did not change since the scan, keeps a revision,
  * changes only the link's bytes with BlockEditor, saves with
- * wp_update_post() and logs the fix in seekfix_actions. If any step fails,
+ * wp_update_post() and logs the fix in silkrix_actions. If any step fails,
  * the post is not touched.
  */
 class FixService {
@@ -115,7 +115,7 @@ class FixService {
 	/**
 	 * Fixes one instance of a link.
 	 *
-	 * @param int                  $instance_id Row ID in seekfix_instances.
+	 * @param int                  $instance_id Row ID in silkrix_instances.
 	 * @param string               $action      One of the action constants.
 	 * @param array<string, mixed> $args        `new_url` for replace_url; `force` (bool) to fix
 	 *                                          a link that works again.
@@ -127,7 +127,7 @@ class FixService {
 		$link     = $instance ? $this->links->get( (int) $instance->link_id ) : null;
 
 		if ( ! $instance || ! $link ) {
-			return new WP_Error( 'seekfix_instance_not_found', __( 'This link is no longer in the SeekFix list. Scan the post again.', 'seekfix' ), array( 'status' => 404 ) );
+			return new WP_Error( 'silkrix_instance_not_found', __( 'This link is no longer in the Silkrix list. Scan the post again.', 'silkrix' ), array( 'status' => 404 ) );
 		}
 
 		$new_url = $this->validate( $action, $link, $args );
@@ -150,8 +150,8 @@ class FixService {
 
 		if ( empty( $args['force'] ) && $this->works_again( $link, $action ) ) {
 			return new WP_Error(
-				'seekfix_link_works',
-				__( 'This link works again. Do you want to fix it anyway?', 'seekfix' ),
+				'silkrix_link_works',
+				__( 'This link works again. Do you want to fix it anyway?', 'silkrix' ),
 				array( 'status' => 409 )
 			);
 		}
@@ -167,7 +167,7 @@ class FixService {
 	 * to refuse the fix when more instances would change than the user
 	 * confirmed.
 	 *
-	 * @param int                  $link_id Row ID in seekfix_links.
+	 * @param int                  $link_id Row ID in silkrix_links.
 	 * @param string               $action  One of the action constants.
 	 * @param array<string, mixed> $args    `new_url`, `force` and `expected` (int).
 	 * @return array<string, mixed>|WP_Error Summary: `fixed` (post_id, action_id,
@@ -178,7 +178,7 @@ class FixService {
 		$link = $this->links->get( $link_id );
 
 		if ( ! $link ) {
-			return new WP_Error( 'seekfix_link_not_in_list', __( 'This URL is no longer in the SeekFix list.', 'seekfix' ), array( 'status' => 404 ) );
+			return new WP_Error( 'silkrix_link_not_in_list', __( 'This URL is no longer in the Silkrix list.', 'silkrix' ), array( 'status' => 404 ) );
 		}
 
 		$new_url = $this->validate( $action, $link, $args );
@@ -191,8 +191,8 @@ class FixService {
 
 		if ( isset( $args['expected'] ) && $plan['instances'] > (int) $args['expected'] ) {
 			return new WP_Error(
-				'seekfix_count_changed',
-				__( 'More links would change than you confirmed, because posts changed in the meantime. Review the count and try again.', 'seekfix' ),
+				'silkrix_count_changed',
+				__( 'More links would change than you confirmed, because posts changed in the meantime. Review the count and try again.', 'silkrix' ),
 				array(
 					'status'    => 409,
 					'instances' => $plan['instances'],
@@ -237,7 +237,7 @@ class FixService {
 	 * after the first write, the next URL is found again by raw value and
 	 * occurrence, which editing another URL does not move.
 	 *
-	 * @param int[]                $instance_ids Row IDs in seekfix_instances.
+	 * @param int[]                $instance_ids Row IDs in silkrix_instances.
 	 * @param string               $action       Removal or use_final_url; replace_url
 	 *                                           takes one URL at a time.
 	 * @param array<string, mixed> $args         `force` (bool).
@@ -246,7 +246,7 @@ class FixService {
 	 */
 	public function fix_instances( array $instance_ids, $action, array $args = array() ) {
 		if ( self::REPLACE_URL === $action ) {
-			return new WP_Error( 'seekfix_invalid_action', __( 'Replace one URL at a time.', 'seekfix' ), array( 'status' => 400 ) );
+			return new WP_Error( 'silkrix_invalid_action', __( 'Replace one URL at a time.', 'silkrix' ), array( 'status' => 400 ) );
 		}
 
 		$summary = array(
@@ -261,7 +261,7 @@ class FixService {
 			$instance = $this->instances->get( $id );
 
 			if ( ! $instance ) {
-				$summary['skipped'][] = $this->skip_entry( 0, new WP_Error( 'seekfix_instance_not_found', __( 'This link is no longer in the SeekFix list. Scan the post again.', 'seekfix' ) ), $id );
+				$summary['skipped'][] = $this->skip_entry( 0, new WP_Error( 'silkrix_instance_not_found', __( 'This link is no longer in the Silkrix list. Scan the post again.', 'silkrix' ) ), $id );
 				continue;
 			}
 
@@ -282,7 +282,7 @@ class FixService {
 		$targets = array();
 
 		foreach ( $links as $link_id => $link ) {
-			$new_url = $link ? $this->validate( $action, $link, $args ) : new WP_Error( 'seekfix_link_not_in_list', __( 'This URL is no longer in the SeekFix list.', 'seekfix' ) );
+			$new_url = $link ? $this->validate( $action, $link, $args ) : new WP_Error( 'silkrix_link_not_in_list', __( 'This URL is no longer in the Silkrix list.', 'silkrix' ) );
 
 			if ( ! is_wp_error( $new_url ) && empty( $args['force'] ) && $this->works_again( $link, $action ) ) {
 				$summary['works_again'][] = $link_id;
@@ -314,7 +314,7 @@ class FixService {
 				);
 
 				$result = $collides
-					? new WP_Error( 'seekfix_fix_separately', __( 'Two of the selected links in this post end at the same URL. Fix them one at a time.', 'seekfix' ) )
+					? new WP_Error( 'silkrix_fix_separately', __( 'Two of the selected links in this post end at the same URL. Fix them one at a time.', 'silkrix' ) )
 					: $this->fix_post( $post_id, $links[ $link_id ], $action, $new_url, $instances, false );
 
 				if ( is_wp_error( $result ) ) {
@@ -331,7 +331,7 @@ class FixService {
 	/**
 	 * Counts what fix_link() would change, for the confirmation dialog.
 	 *
-	 * @param int    $link_id Row ID in seekfix_links.
+	 * @param int    $link_id Row ID in silkrix_links.
 	 * @param string $action  One of the action constants.
 	 * @return array{posts:int,instances:int,skipped:array}|WP_Error
 	 */
@@ -339,7 +339,7 @@ class FixService {
 		$link = $this->links->get( $link_id );
 
 		if ( ! $link ) {
-			return new WP_Error( 'seekfix_link_not_in_list', __( 'This URL is no longer in the SeekFix list.', 'seekfix' ), array( 'status' => 404 ) );
+			return new WP_Error( 'silkrix_link_not_in_list', __( 'This URL is no longer in the Silkrix list.', 'silkrix' ), array( 'status' => 404 ) );
 		}
 
 		$plan = $this->plan( $link, $action );
@@ -354,7 +354,7 @@ class FixService {
 	/**
 	 * Groups a URL's instances by the posts the user can fix.
 	 *
-	 * @param object $link   Row of seekfix_links.
+	 * @param object $link   Row of silkrix_links.
 	 * @param string $action Action.
 	 * @return array{posts:array<int, object[]>,instances:int,skipped:array}
 	 */
@@ -399,7 +399,7 @@ class FixService {
 	 * Applies an action to some instances of one URL in one post, and saves.
 	 *
 	 * @param int      $post_id   Post ID.
-	 * @param object   $link      Row of seekfix_links.
+	 * @param object   $link      Row of silkrix_links.
 	 * @param string   $action    Action.
 	 * @param string   $new_url   New URL for replace actions, else ''.
 	 * @param object[] $instances Instances of the link in this post.
@@ -411,7 +411,7 @@ class FixService {
 		$post = get_post( $post_id );
 
 		if ( ! $post instanceof WP_Post ) {
-			return new WP_Error( 'seekfix_post_not_found', __( 'The post no longer exists.', 'seekfix' ), array( 'status' => 404 ) );
+			return new WP_Error( 'silkrix_post_not_found', __( 'The post no longer exists.', 'silkrix' ), array( 'status' => 404 ) );
 		}
 
 		$error = $this->writer->permission_error( $post_id );
@@ -438,7 +438,7 @@ class FixService {
 		}
 
 		if ( $new_content === $content ) {
-			return new WP_Error( 'seekfix_no_change', __( 'The link already has that URL. Nothing was changed.', 'seekfix' ), array( 'status' => 400 ) );
+			return new WP_Error( 'silkrix_no_change', __( 'The link already has that URL. Nothing was changed.', 'silkrix' ), array( 'status' => 400 ) );
 		}
 
 		$snapshot = $this->writer->snapshot( $post );
@@ -478,7 +478,7 @@ class FixService {
 	 * change more links than the user confirmed.
 	 *
 	 * @param WP_Post  $post      Post.
-	 * @param object   $link      Row of seekfix_links.
+	 * @param object   $link      Row of silkrix_links.
 	 * @param string   $action    Action.
 	 * @param object[] $instances Instances found by the scan.
 	 * @param bool     $all       Bulk fix.
@@ -503,13 +503,13 @@ class FixService {
 		}
 
 		if ( empty( $fresh ) ) {
-			return new WP_Error( 'seekfix_link_not_found', __( 'The link is no longer in the content.', 'seekfix' ), array( 'status' => 409 ) );
+			return new WP_Error( 'silkrix_link_not_found', __( 'The link is no longer in the content.', 'silkrix' ), array( 'status' => 409 ) );
 		}
 
 		if ( count( $fresh ) > count( $instances ) ) {
 			return new WP_Error(
-				'seekfix_post_changed',
-				__( 'The post changed since the scan and now has more copies of this link. Check it again before fixing.', 'seekfix' ),
+				'silkrix_post_changed',
+				__( 'The post changed since the scan and now has more copies of this link. Check it again before fixing.', 'silkrix' ),
 				array( 'status' => 409 )
 			);
 		}
@@ -545,7 +545,7 @@ class FixService {
 			$result = $this->apply( $content, $action, $new_url, $instance );
 
 			if ( is_wp_error( $result ) ) {
-				if ( 'seekfix_link_not_found' === $result->get_error_code() && $edited > 0 ) {
+				if ( 'silkrix_link_not_found' === $result->get_error_code() && $edited > 0 ) {
 					continue;
 				}
 
@@ -590,7 +590,7 @@ class FixService {
 	 * Checks the action and returns the URL to write ('' for removals).
 	 *
 	 * @param string               $action Action.
-	 * @param object               $link   Row of seekfix_links.
+	 * @param object               $link   Row of silkrix_links.
 	 * @param array<string, mixed> $args   Arguments.
 	 * @return string|WP_Error
 	 */
@@ -604,20 +604,20 @@ class FixService {
 				$new_url = isset( $args['new_url'] ) && is_string( $args['new_url'] ) ? esc_url_raw( trim( $args['new_url'] ) ) : '';
 
 				if ( '' === $new_url ) {
-					return new WP_Error( 'seekfix_invalid_url', __( 'The new URL is not valid.', 'seekfix' ), array( 'status' => 400 ) );
+					return new WP_Error( 'silkrix_invalid_url', __( 'The new URL is not valid.', 'silkrix' ), array( 'status' => 400 ) );
 				}
 
 				return $new_url;
 
 			case self::USE_FINAL_URL:
 				if ( 'redirect' !== $link->status || empty( $link->final_url ) ) {
-					return new WP_Error( 'seekfix_no_final_url', __( 'This URL does not redirect, so there is no final URL to use.', 'seekfix' ), array( 'status' => 400 ) );
+					return new WP_Error( 'silkrix_no_final_url', __( 'This URL does not redirect, so there is no final URL to use.', 'silkrix' ), array( 'status' => 400 ) );
 				}
 
 				return (string) $link->final_url;
 		}
 
-		return new WP_Error( 'seekfix_invalid_action', __( 'Unknown fix action.', 'seekfix' ), array( 'status' => 400 ) );
+		return new WP_Error( 'silkrix_invalid_action', __( 'Unknown fix action.', 'silkrix' ), array( 'status' => 400 ) );
 	}
 
 	/**
@@ -625,7 +625,7 @@ class FixService {
 	 *
 	 * Only for removals: replacing a URL is the user's choice either way.
 	 *
-	 * @param object $link   Row of seekfix_links.
+	 * @param object $link   Row of silkrix_links.
 	 * @param string $action Action.
 	 * @return bool Whether the URL answers correctly now.
 	 */
@@ -661,10 +661,10 @@ class FixService {
 	 */
 	private function not_allowed( $instance ) {
 		$message = 'shortcode' === $instance->element
-			? __( 'Links inside page builder shortcodes are fixed in the editor.', 'seekfix' )
-			: __( 'This action is not available for this element.', 'seekfix' );
+			? __( 'Links inside page builder shortcodes are fixed in the editor.', 'silkrix' )
+			: __( 'This action is not available for this element.', 'silkrix' );
 
-		return new WP_Error( 'seekfix_action_not_allowed', $message, array( 'status' => 400 ) );
+		return new WP_Error( 'silkrix_action_not_allowed', $message, array( 'status' => 400 ) );
 	}
 
 	/**

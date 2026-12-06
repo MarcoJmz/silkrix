@@ -20,7 +20,7 @@ import {
 } from '@wordpress/element';
 import { __, isRTL, sprintf } from '@wordpress/i18n';
 
-const STORAGE_KEY = 'seekfix_column_widths';
+const STORAGE_KEY = 'silkrix_column_widths';
 
 /**
  * Narrowest width a column can be dragged to, in pixels.
@@ -138,7 +138,7 @@ export function primaryWidthProps( view, widths ) {
 	return width
 		? {
 				className: 'has-primary-width',
-				style: { '--seekfix-primary-width': `${ width }px` },
+				style: { '--silkrix-primary-width': `${ width }px` },
 			}
 		: {};
 }
@@ -216,19 +216,19 @@ function Handle( { th, id, label, widths, onResize } ) {
 		// resize handle; the a11y plugin still counts it as non-interactive.
 		// eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
 		<span
-			className={ `seekfix-col-resizer${
+			className={ `silkrix-col-resizer${
 				dragging ? ' is-dragging' : ''
 			}` }
 			role="separator"
 			aria-orientation="vertical"
 			aria-label={ sprintf(
 				/* translators: %s: column name. */
-				__( 'Resize the %s column', 'seekfix' ),
+				__( 'Resize the %s column', 'silkrix' ),
 				label
 			) }
 			aria-valuenow={ Math.round( widths.widths[ id ] || current() ) }
 			aria-valuemin={ MIN_WIDTH }
-			title={ __( 'Drag to resize. Double-click to reset.', 'seekfix' ) }
+			title={ __( 'Drag to resize. Double-click to reset.', 'silkrix' ) }
 			tabIndex={ 0 }
 			onPointerDown={ onPointerDown }
 			onPointerMove={ onPointerMove }

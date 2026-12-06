@@ -2,13 +2,13 @@
 /**
  * Stores the links of posts in the plugin tables.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
-use SeekFix\Data\InstanceRepository;
-use SeekFix\Data\LinkRepository;
+use Silkrix\Data\InstanceRepository;
+use Silkrix\Data\LinkRepository;
 use WP_Post;
 
 /**
@@ -174,7 +174,7 @@ class PostIndexer {
 		 * @param array   $items Extracted links.
 		 * @param WP_Post $post  Post.
 		 */
-		$items = (array) apply_filters( 'seekfix_extract_urls', $items, $post );
+		$items = (array) apply_filters( 'silkrix_extract_urls', $items, $post );
 
 		$base = $this->base_url( $post );
 		$hash = sha1( $post->post_content );
@@ -195,7 +195,7 @@ class PostIndexer {
 			 * @param string  $url  Normalized URL.
 			 * @param WP_Post $post Post where it appears.
 			 */
-			if ( null === $url || apply_filters( 'seekfix_skip_url', false, $url, $post ) ) {
+			if ( null === $url || apply_filters( 'silkrix_skip_url', false, $url, $post ) ) {
 				continue;
 			}
 

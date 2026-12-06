@@ -2,10 +2,10 @@
 /**
  * Resolves internal links without HTTP.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
 /**
  * Checks whether an internal URL points to existing content, using the database.

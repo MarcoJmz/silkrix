@@ -2,13 +2,13 @@
 /**
  * E-mail about new broken links.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix;
+namespace Silkrix;
 
-use SeekFix\Data\InstanceRepository;
-use SeekFix\Data\LinkRepository;
+use Silkrix\Data\InstanceRepository;
+use Silkrix\Data\LinkRepository;
 
 /**
  * Sends one e-mail per scan with the broken links found since the last one.
@@ -59,7 +59,7 @@ class Notifier {
 	 * Sends the e-mail when a scan finishes.
 	 */
 	public function register_hooks() {
-		add_action( 'seekfix_scan_finished', array( $this, 'send' ) );
+		add_action( 'silkrix_scan_finished', array( $this, 'send' ) );
 	}
 
 	/**
@@ -85,7 +85,7 @@ class Notifier {
 			'to'      => $recipients,
 			'subject' => sprintf(
 				/* translators: 1: site name, 2: number of links. */
-				_n( '[%1$s] %2$s new broken link', '[%1$s] %2$s new broken links', count( $ids ), 'seekfix' ),
+				_n( '[%1$s] %2$s new broken link', '[%1$s] %2$s new broken links', count( $ids ), 'silkrix' ),
 				$site,
 				number_format_i18n( count( $ids ) )
 			),
@@ -99,9 +99,9 @@ class Notifier {
 		 * Return an empty "to" to skip it; the URLs are then reported next time.
 		 *
 		 * @param array $email   to, subject, message and headers for wp_mail().
-		 * @param int[] $link_ids Rows in seekfix_links being reported.
+		 * @param int[] $link_ids Rows in silkrix_links being reported.
 		 */
-		$email = (array) apply_filters( 'seekfix_notification_email', $email, $ids );
+		$email = (array) apply_filters( 'silkrix_notification_email', $email, $ids );
 
 		if ( empty( $email['to'] ) || ! wp_mail( $email['to'], (string) $email['subject'], (string) $email['message'], isset( $email['headers'] ) ? $email['headers'] : array() ) ) {
 			return 0;
@@ -115,7 +115,7 @@ class Notifier {
 	/**
 	 * Plain-text body: each URL with why it failed and where it appears.
 	 *
-	 * @param int[]  $ids  Rows in seekfix_links.
+	 * @param int[]  $ids  Rows in silkrix_links.
 	 * @param string $site Site name.
 	 * @return string
 	 */
@@ -123,7 +123,7 @@ class Notifier {
 		$lines = array(
 			sprintf(
 				/* translators: 1: number of links, 2: site name. */
-				_n( 'SeekFix found %1$s new broken link on %2$s.', 'SeekFix found %1$s new broken links on %2$s.', count( $ids ), 'seekfix' ),
+				_n( 'Silkrix found %1$s new broken link on %2$s.', 'Silkrix found %1$s new broken links on %2$s.', count( $ids ), 'silkrix' ),
 				number_format_i18n( count( $ids ) ),
 				$site
 			),
@@ -144,7 +144,7 @@ class Notifier {
 
 			if ( $titles ) {
 				/* translators: %s: post titles, comma separated. */
-				$lines[] = '  ' . sprintf( __( 'In: %s', 'seekfix' ), $titles );
+				$lines[] = '  ' . sprintf( __( 'In: %s', 'silkrix' ), $titles );
 			}
 
 			$lines[] = '';
@@ -154,14 +154,14 @@ class Notifier {
 
 		if ( $more > 0 ) {
 			/* translators: %s: number of links. */
-			$lines[] = sprintf( _n( 'And %s more.', 'And %s more.', $more, 'seekfix' ), number_format_i18n( $more ) );
+			$lines[] = sprintf( _n( 'And %s more.', 'And %s more.', $more, 'silkrix' ), number_format_i18n( $more ) );
 			$lines[] = '';
 		}
 
-		$lines[] = __( 'Review and fix them:', 'seekfix' );
+		$lines[] = __( 'Review and fix them:', 'silkrix' );
 		$lines[] = admin_url( 'tools.php?page=' . Admin\AdminPage::SLUG . '&tab=links' );
 		$lines[] = '';
-		$lines[] = __( 'You get this e-mail because broken link e-mails are on in Tools > Broken Links > Settings.', 'seekfix' );
+		$lines[] = __( 'You get this e-mail because broken link e-mails are on in Tools > Broken Links > Settings.', 'silkrix' );
 
 		return implode( "\n", $lines );
 	}
@@ -169,27 +169,27 @@ class Notifier {
 	/**
 	 * Why a URL is broken, in a few words.
 	 *
-	 * @param object $link Row in seekfix_links.
+	 * @param object $link Row in silkrix_links.
 	 * @return string
 	 */
 	private function reason( $link ) {
 		if ( ! empty( $link->http_code ) ) {
 			/* translators: %d: HTTP status code. */
-			return sprintf( __( 'HTTP %d', 'seekfix' ), (int) $link->http_code );
+			return sprintf( __( 'HTTP %d', 'silkrix' ), (int) $link->http_code );
 		}
 
 		if ( ! empty( $link->error_code ) ) {
 			/* translators: %s: error code, such as "dns". */
-			return sprintf( __( 'Error: %s', 'seekfix' ), $link->error_code );
+			return sprintf( __( 'Error: %s', 'silkrix' ), $link->error_code );
 		}
 
-		return __( 'Broken', 'seekfix' );
+		return __( 'Broken', 'silkrix' );
 	}
 
 	/**
 	 * Titles of the first posts where a URL appears, plus how many more.
 	 *
-	 * @param int $link_id Row in seekfix_links.
+	 * @param int $link_id Row in silkrix_links.
 	 * @return string
 	 */
 	private function post_titles( $link_id ) {
@@ -206,7 +206,7 @@ class Notifier {
 
 		if ( $more > 0 ) {
 			/* translators: 1: post titles, 2: number of other posts. */
-			$text = sprintf( _n( '%1$s and %2$s more post', '%1$s and %2$s more posts', $more, 'seekfix' ), $text, number_format_i18n( $more ) );
+			$text = sprintf( _n( '%1$s and %2$s more post', '%1$s and %2$s more posts', $more, 'silkrix' ), $text, number_format_i18n( $more ) );
 		}
 
 		return $text;

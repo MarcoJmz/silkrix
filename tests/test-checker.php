@@ -1,17 +1,17 @@
 <?php
 /**
- * Tests for Checker, InternalResolver, HostRules and RequestsClient error mapping.
+ * Tests for Checker, InternalResolver, HostRules and WpHttpClient.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-use SeekFix\Checker;
-use SeekFix\Data\LinkRepository;
-use SeekFix\HostRules;
-use SeekFix\Http\RequestsClient;
-use SeekFix\Installer;
-use SeekFix\InternalResolver;
-use SeekFix\UrlNormalizer;
+use Silkrix\Checker;
+use Silkrix\Data\LinkRepository;
+use Silkrix\HostRules;
+use Silkrix\Http\WpHttpClient;
+use Silkrix\Installer;
+use Silkrix\InternalResolver;
+use Silkrix\UrlNormalizer;
 
 /**
  * Checker tests with a scripted HTTP client and a fake clock.
@@ -28,7 +28,7 @@ class CheckerTest extends WP_UnitTestCase {
 	/**
 	 * Fake clock.
 	 *
-	 * @var SeekFix_Test_Clock
+	 * @var Silkrix_Test_Clock
 	 */
 	private $clock;
 
@@ -45,7 +45,7 @@ class CheckerTest extends WP_UnitTestCase {
 
 		$this->links = new LinkRepository();
 		// A few seconds ahead, so URLs added during the test are already due.
-		$this->clock = new SeekFix_Test_Clock( time() + 5 );
+		$this->clock = new Silkrix_Test_Clock( time() + 5 );
 	}
 
 	/**
@@ -63,7 +63,7 @@ class CheckerTest extends WP_UnitTestCase {
 	/**
 	 * Creates a checker with a scripted client.
 	 *
-	 * @param SeekFix_Test_Http_Client $client Client.
+	 * @param Silkrix_Test_Http_Client $client Client.
 	 * @param HostRules|null           $rules  Host rules.
 	 * @return Checker
 	 */
@@ -83,7 +83,7 @@ class CheckerTest extends WP_UnitTestCase {
 	 */
 	public function test_head_ok() {
 		$id     = $this->add( 'https://ok.test/' );
-		$client = new SeekFix_Test_Http_Client( array( 'HEAD https://ok.test/' => SeekFix_Test_Http_Client::response( 200 ) ) );
+		$client = new Silkrix_Test_Http_Client( array( 'HEAD https://ok.test/' => Silkrix_Test_Http_Client::response( 200 ) ) );
 
 		$this->assertSame( 1, $this->checker( $client )->run_batch() );
 		$this->assertSame( array( 'HEAD https://ok.test/' ), $client->sent() );
@@ -91,7 +91,7 @@ class CheckerTest extends WP_UnitTestCase {
 		$link = $this->links->get( $id );
 		$this->assertSame( 'ok', $link->status );
 		$this->assertSame( '200', $link->http_code );
-		$this->assertStringContainsString( 'SeekFix/', $client->requests[0]['user_agent'] );
+		$this->assertStringContainsString( 'Silkrix/', $client->requests[0]['user_agent'] );
 	}
 
 	/**
@@ -99,10 +99,10 @@ class CheckerTest extends WP_UnitTestCase {
 	 */
 	public function test_head_refused_retries_with_get() {
 		$id     = $this->add( 'https://nohead.test/' );
-		$client = new SeekFix_Test_Http_Client(
+		$client = new Silkrix_Test_Http_Client(
 			array(
-				'HEAD https://nohead.test/' => SeekFix_Test_Http_Client::response( 405 ),
-				'GET https://nohead.test/'  => SeekFix_Test_Http_Client::response( 200 ),
+				'HEAD https://nohead.test/' => Silkrix_Test_Http_Client::response( 405 ),
+				'GET https://nohead.test/'  => Silkrix_Test_Http_Client::response( 200 ),
 			)
 		);
 
@@ -117,11 +117,11 @@ class CheckerTest extends WP_UnitTestCase {
 	 */
 	public function test_redirect_chain() {
 		$id     = $this->add( 'http://old.test/a' );
-		$client = new SeekFix_Test_Http_Client(
+		$client = new Silkrix_Test_Http_Client(
 			array(
-				'http://old.test/a'  => SeekFix_Test_Http_Client::response( 301, array( 'location' => 'https://old.test/a' ) ),
-				'https://old.test/a' => SeekFix_Test_Http_Client::response( 302, array( 'location' => '/b' ) ),
-				'https://old.test/b' => SeekFix_Test_Http_Client::response( 200 ),
+				'http://old.test/a'  => Silkrix_Test_Http_Client::response( 301, array( 'location' => 'https://old.test/a' ) ),
+				'https://old.test/a' => Silkrix_Test_Http_Client::response( 302, array( 'location' => '/b' ) ),
+				'https://old.test/b' => Silkrix_Test_Http_Client::response( 200 ),
 			)
 		);
 
@@ -150,7 +150,7 @@ class CheckerTest extends WP_UnitTestCase {
 	 */
 	public function test_redirect_loop_stops() {
 		$id     = $this->add( 'https://loop.test/' );
-		$client = new SeekFix_Test_Http_Client( array( 'https://loop.test/' => SeekFix_Test_Http_Client::response( 302, array( 'location' => 'https://loop.test/' ) ) ) );
+		$client = new Silkrix_Test_Http_Client( array( 'https://loop.test/' => Silkrix_Test_Http_Client::response( 302, array( 'location' => 'https://loop.test/' ) ) ) );
 
 		$this->checker( $client )->run_batch();
 
@@ -164,7 +164,7 @@ class CheckerTest extends WP_UnitTestCase {
 	 */
 	public function test_404_is_confirmed_with_get_and_another_user_agent() {
 		$id     = $this->add( 'https://gone.test/x' );
-		$client = new SeekFix_Test_Http_Client( array( 'https://gone.test/x' => SeekFix_Test_Http_Client::response( 404 ) ) );
+		$client = new Silkrix_Test_Http_Client( array( 'https://gone.test/x' => Silkrix_Test_Http_Client::response( 404 ) ) );
 
 		$checker = $this->checker( $client );
 		$checker->run_batch();
@@ -186,11 +186,11 @@ class CheckerTest extends WP_UnitTestCase {
 	 */
 	public function test_invalid_certificate_is_flagged() {
 		$id     = $this->add( 'https://expired.test/' );
-		$client = new SeekFix_Test_Http_Client(
+		$client = new Silkrix_Test_Http_Client(
 			array(
 				'https://expired.test/' => array(
-					SeekFix_Test_Http_Client::error( 'ssl' ),
-					SeekFix_Test_Http_Client::response( 200 ),
+					Silkrix_Test_Http_Client::error( 'ssl' ),
+					Silkrix_Test_Http_Client::response( 200 ),
 				),
 			)
 		);
@@ -209,9 +209,9 @@ class CheckerTest extends WP_UnitTestCase {
 	 */
 	public function test_cloudflare_challenge_is_unverifiable() {
 		$id     = $this->add( 'https://cf.test/' );
-		$client = new SeekFix_Test_Http_Client(
+		$client = new Silkrix_Test_Http_Client(
 			array(
-				'https://cf.test/' => SeekFix_Test_Http_Client::response(
+				'https://cf.test/' => Silkrix_Test_Http_Client::response(
 					403,
 					array(
 						'server'       => 'cloudflare',
@@ -233,7 +233,7 @@ class CheckerTest extends WP_UnitTestCase {
 	public function test_host_rules() {
 		$excluded = $this->add( 'https://www.excluido.test/a' );
 		$blocked  = $this->add( 'https://facebook.test/page' );
-		$client   = new SeekFix_Test_Http_Client( array() );
+		$client   = new Silkrix_Test_Http_Client( array() );
 		$rules    = new HostRules(
 			array(
 				HostRules::EXCLUDE      => array( 'excluido.test' ),
@@ -256,7 +256,7 @@ class CheckerTest extends WP_UnitTestCase {
 	public function test_internal_link_resolved_without_http() {
 		$post_id = self::factory()->post->create();
 		$id      = $this->add( get_permalink( $post_id ) );
-		$client  = new SeekFix_Test_Http_Client( array() );
+		$client  = new Silkrix_Test_Http_Client( array() );
 
 		$this->checker( $client )->run_batch();
 
@@ -270,7 +270,7 @@ class CheckerTest extends WP_UnitTestCase {
 	public function test_unresolved_internal_404_is_broken_at_once() {
 		$url    = home_url( '/no-existe/' );
 		$id     = $this->add( $url );
-		$client = new SeekFix_Test_Http_Client( array( $url => SeekFix_Test_Http_Client::response( 404 ) ) );
+		$client = new Silkrix_Test_Http_Client( array( $url => Silkrix_Test_Http_Client::response( 404 ) ) );
 
 		$this->checker( $client )->run_batch();
 
@@ -279,19 +279,19 @@ class CheckerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * At most 4 requests per round, and never two to the same host within a second.
+	 * One request per round, and never two to the same host within a second.
 	 */
-	public function test_parallel_limit_and_host_courtesy() {
-		foreach ( array( 'a', 'b', 'c', 'd', 'e' ) as $host ) {
+	public function test_round_size_and_host_courtesy() {
+		foreach ( array( 'a', 'b' ) as $host ) {
 			$this->add( "https://{$host}.test/1" );
 		}
 		$this->add( 'https://a.test/2' );
 
-		$client = new SeekFix_Test_Http_Client( array(), $this->clock );
-		$this->assertSame( 6, $this->checker( $client )->run_batch() );
+		$client = new Silkrix_Test_Http_Client( array(), $this->clock );
+		$this->assertSame( 3, $this->checker( $client )->run_batch() );
 
 		$rounds = array_count_values( wp_list_pluck( $client->requests, 'round' ) );
-		$this->assertLessThanOrEqual( Checker::PARALLEL, max( $rounds ) );
+		$this->assertLessThanOrEqual( Checker::PER_ROUND, max( $rounds ) );
 
 		$times_by_host = array();
 		foreach ( $client->requests as $request ) {
@@ -307,11 +307,11 @@ class CheckerTest extends WP_UnitTestCase {
 	 * When the time budget runs out, unfinished URLs stay due for the next batch.
 	 */
 	public function test_budget_leaves_unfinished_urls_due() {
-		$this->add( 'https://slow-a.test/' );
 		$this->add( 'https://slow-b.test/' );
-		$client = new SeekFix_Test_Http_Client(
+		$this->add( 'https://slow-a.test/' );
+		$client = new Silkrix_Test_Http_Client(
 			array(
-				'https://slow-a.test/' => SeekFix_Test_Http_Client::response( 302, array( 'location' => 'https://slow-a.test/next' ) ),
+				'https://slow-a.test/' => Silkrix_Test_Http_Client::response( 302, array( 'location' => 'https://slow-a.test/next' ) ),
 			),
 			$this->clock
 		);
@@ -319,7 +319,7 @@ class CheckerTest extends WP_UnitTestCase {
 		// A budget smaller than one simulated round (0.2 s) allows a single round.
 		$saved = $this->checker( $client )->run_batch( 25, 0.1 );
 
-		$this->assertSame( 1, $saved, 'slow-b answered in the first round; slow-a was mid-redirect.' );
+		$this->assertSame( 1, $saved, 'slow-b answered in the first round; slow-a was not requested.' );
 		$this->assertCount( 1, $this->links->due( gmdate( 'Y-m-d H:i:s', (int) $this->clock->time ), 10 ) );
 	}
 
@@ -328,7 +328,7 @@ class CheckerTest extends WP_UnitTestCase {
 	 */
 	public function test_check_now() {
 		$id     = $this->add( 'https://ahora.test/' );
-		$client = new SeekFix_Test_Http_Client( array( 'https://ahora.test/' => SeekFix_Test_Http_Client::response( 410 ) ) );
+		$client = new Silkrix_Test_Http_Client( array( 'https://ahora.test/' => Silkrix_Test_Http_Client::response( 410 ) ) );
 
 		$row = $this->checker( $client )->check_now( $id );
 
@@ -358,12 +358,12 @@ class CheckerTest extends WP_UnitTestCase {
 
 		$uploads = wp_get_upload_dir();
 		wp_mkdir_p( $uploads['basedir'] . '/2026/11' );
-		file_put_contents( $uploads['basedir'] . '/2026/11/seekfix-test.pdf', 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		file_put_contents( $uploads['basedir'] . '/2026/11/silkrix-test.pdf', 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 
 		$this->assertTrue( $resolver->resolves( home_url( '/' ) ) );
 		$this->assertTrue( $resolver->resolves( get_permalink( $post ) ) );
 		$this->assertTrue( $resolver->resolves( get_permalink( $page ) ) );
-		$this->assertTrue( $resolver->resolves( $uploads['baseurl'] . '/2026/11/seekfix-test.pdf' ) );
+		$this->assertTrue( $resolver->resolves( $uploads['baseurl'] . '/2026/11/silkrix-test.pdf' ) );
 		$this->assertTrue( $resolver->resolves( get_category_link( $category ) ) );
 		$this->assertTrue( $resolver->resolves( home_url( '/category/noticias/page/2/' ) ) );
 
@@ -373,7 +373,7 @@ class CheckerTest extends WP_UnitTestCase {
 		$this->assertFalse( $resolver->resolves( home_url( '/category/otra/' ) ) );
 		$this->assertFalse( $resolver->resolves( home_url( '/?p=' . $draft ) ) );
 
-		wp_delete_file( $uploads['basedir'] . '/2026/11/seekfix-test.pdf' );
+		wp_delete_file( $uploads['basedir'] . '/2026/11/silkrix-test.pdf' );
 	}
 
 	/*
@@ -403,18 +403,20 @@ class CheckerTest extends WP_UnitTestCase {
 	 * Transport messages map to error codes.
 	 */
 	public function test_error_codes() {
-		$this->assertSame( 'dns', RequestsClient::error_code( 'cURL error 6: Could not resolve host: nope.invalid' ) );
-		$this->assertSame( 'connection', RequestsClient::error_code( 'cURL error 7: Failed to connect to x port 443' ) );
-		$this->assertSame( 'timeout', RequestsClient::error_code( 'cURL error 28: Operation timed out after 10001 milliseconds' ) );
-		$this->assertSame( 'ssl', RequestsClient::error_code( 'cURL error 60: SSL certificate problem: certificate has expired' ) );
-		$this->assertSame( 'connection', RequestsClient::error_code( 'cURL error 56: Recv failure: Connection reset by peer' ) );
+		$this->assertSame( 'dns', WpHttpClient::error_code( 'cURL error 6: Could not resolve host: nope.invalid' ) );
+		$this->assertSame( 'connection', WpHttpClient::error_code( 'cURL error 7: Failed to connect to x port 443' ) );
+		$this->assertSame( 'timeout', WpHttpClient::error_code( 'cURL error 28: Operation timed out after 10001 milliseconds' ) );
+		$this->assertSame( 'ssl', WpHttpClient::error_code( 'cURL error 60: SSL certificate problem: certificate has expired' ) );
+		$this->assertSame( 'connection', WpHttpClient::error_code( 'cURL error 56: Recv failure: Connection reset by peer' ) );
+		$this->assertSame( 'private_host', WpHttpClient::error_code( 'A valid URL was not provided.' ) );
+		$this->assertSame( 'private_host', WpHttpClient::error_code( 'User has blocked requests through HTTP.', 'http_request_not_executed' ) );
 	}
 
 	/**
 	 * Private and local addresses are refused before any request (SSRF protection).
 	 */
 	public function test_private_hosts_are_refused() {
-		$responses = ( new RequestsClient() )->send(
+		$responses = ( new WpHttpClient() )->send(
 			array(
 				'local' => array(
 					'url'        => 'http://127.0.0.1:9/',
@@ -439,14 +441,67 @@ class CheckerTest extends WP_UnitTestCase {
 	 * Public hosts on non-standard ports are allowed; private ones stay refused on any port.
 	 */
 	public function test_non_standard_ports() {
-		$this->assertNull( RequestsClient::validation_error( 'https://93.184.215.14:3001/pdfs/ley.pdf' ) );
-		$this->assertSame( 'private_host', RequestsClient::validation_error( 'http://10.0.0.5:3001/' ) );
-		$this->assertSame( 'private_host', RequestsClient::validation_error( 'http://169.254.169.254/latest/meta-data/' ) );
-		$this->assertSame( 'private_host', RequestsClient::validation_error( 'http://169.254.169.254:8080/latest/meta-data/' ) );
-		$this->assertSame( 'private_host', RequestsClient::validation_error( 'http://100.64.0.1/' ) );
-		$this->assertSame( 'private_host', RequestsClient::validation_error( 'http://100.100.100.200/latest/meta-data/' ) );
-		$this->assertNull( RequestsClient::validation_error( 'http://100.128.0.1/' ), 'Just outside 100.64.0.0/10.' );
-		$this->assertNull( RequestsClient::validation_error( home_url( '/pagina/' ) ), 'The site itself is always allowed.' );
-		$this->assertFalse( has_filter( 'http_allowed_safe_ports' ), 'The port filter is removed after the check.' );
+		$this->assertNull( WpHttpClient::validation_error( 'https://93.184.215.14:3001/pdfs/ley.pdf' ) );
+		$this->assertSame( 'private_host', WpHttpClient::validation_error( 'http://10.0.0.5:3001/' ) );
+		$this->assertSame( 'private_host', WpHttpClient::validation_error( 'http://169.254.169.254/latest/meta-data/' ) );
+		$this->assertSame( 'private_host', WpHttpClient::validation_error( 'http://169.254.169.254:8080/latest/meta-data/' ) );
+		$this->assertSame( 'private_host', WpHttpClient::validation_error( 'http://100.64.0.1/' ) );
+		$this->assertSame( 'private_host', WpHttpClient::validation_error( 'http://100.100.100.200/latest/meta-data/' ) );
+		$this->assertNull( WpHttpClient::validation_error( 'http://100.128.0.1/' ), 'Just outside 100.64.0.0/10.' );
+		$this->assertNull( WpHttpClient::validation_error( home_url( '/pagina/' ) ), 'The site itself is always allowed.' );
+		$this->assertSame( 'private_host', WpHttpClient::validation_error( 'http://[::1]/' ) );
+		$this->assertSame( 'private_host', WpHttpClient::validation_error( 'ftp://93.184.215.14/' ) );
+		$this->assertSame( 'dns', WpHttpClient::validation_error( 'https://no-existe.invalid/' ) );
+	}
+
+	/**
+	 * Requests go through the WordPress HTTP API, without redirects, and the filters are removed afterwards.
+	 */
+	public function test_requests_use_the_wordpress_http_api() {
+		$seen = array();
+		$mock = static function ( $pre, $args, $url ) use ( &$seen ) {
+			$seen[] = array(
+				'url'  => $url,
+				'args' => $args,
+			);
+
+			return array(
+				'headers'  => array( 'Location' => 'https://93.184.215.14:3001/b' ),
+				'body'     => '',
+				'response' => array(
+					'code'    => 301,
+					'message' => 'Moved Permanently',
+				),
+				'cookies'  => array(),
+				'filename' => null,
+			);
+		};
+
+		add_filter( 'pre_http_request', $mock, 10, 3 );
+
+		$responses = ( new WpHttpClient() )->send(
+			array(
+				'a' => array(
+					'url'        => 'https://93.184.215.14:3001/a',
+					'method'     => 'HEAD',
+					'user_agent' => 'Agent/1',
+					'verify_ssl' => false,
+				),
+			)
+		);
+
+		remove_filter( 'pre_http_request', $mock, 10 );
+
+		$this->assertCount( 1, $seen );
+		$this->assertSame( 'HEAD', $seen[0]['args']['method'] );
+		$this->assertSame( 0, $seen[0]['args']['redirection'] );
+		$this->assertTrue( $seen[0]['args']['reject_unsafe_urls'] );
+		$this->assertFalse( $seen[0]['args']['sslverify'] );
+		$this->assertSame( 'Agent/1', $seen[0]['args']['user-agent'] );
+		$this->assertSame( 301, $responses['a']['code'] );
+		$this->assertSame( 'https://93.184.215.14:3001/b', $responses['a']['headers']['location'] );
+		$this->assertNull( $responses['a']['error'] );
+		$this->assertFalse( has_filter( 'http_allowed_safe_ports' ), 'The port filter is removed after the request.' );
+		$this->assertFalse( has_action( 'http_api_curl' ), 'The address pin is removed after the request.' );
 	}
 }

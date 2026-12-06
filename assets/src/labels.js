@@ -4,34 +4,35 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 
 export const STATUSES = [
-	{ value: 'broken', label: __( 'Broken', 'seekfix' ) },
-	{ value: 'unverifiable', label: __( 'Cannot verify', 'seekfix' ) },
-	{ value: 'redirect', label: __( 'Redirect', 'seekfix' ) },
-	{ value: 'ok', label: __( 'OK', 'seekfix' ) },
-	{ value: 'ignored', label: __( 'Ignored', 'seekfix' ) },
+	{ value: 'broken', label: __( 'Broken', 'silkrix' ) },
+	{ value: 'unverifiable', label: __( 'Cannot verify', 'silkrix' ) },
+	{ value: 'redirect', label: __( 'Redirect', 'silkrix' ) },
+	{ value: 'ok', label: __( 'OK', 'silkrix' ) },
+	{ value: 'ignored', label: __( 'Ignored', 'silkrix' ) },
 ];
 
 export const ELEMENTS = [
-	{ value: 'link', label: __( 'Link', 'seekfix' ) },
-	{ value: 'button', label: __( 'Button', 'seekfix' ) },
-	{ value: 'image', label: __( 'Image', 'seekfix' ) },
-	{ value: 'shortcode', label: __( 'Shortcode', 'seekfix' ) },
+	{ value: 'link', label: __( 'Link', 'silkrix' ) },
+	{ value: 'button', label: __( 'Button', 'silkrix' ) },
+	{ value: 'image', label: __( 'Image', 'silkrix' ) },
+	{ value: 'shortcode', label: __( 'Shortcode', 'silkrix' ) },
 ];
 
 export const ORIGINS = [
-	{ value: 'internal', label: __( 'Internal', 'seekfix' ) },
-	{ value: 'external', label: __( 'External', 'seekfix' ) },
+	{ value: 'internal', label: __( 'Internal', 'silkrix' ) },
+	{ value: 'external', label: __( 'External', 'silkrix' ) },
 ];
 
 const ERRORS = {
-	dns: __( 'Domain not found', 'seekfix' ),
-	timeout: __( 'Timed out', 'seekfix' ),
-	ssl: __( 'Certificate error', 'seekfix' ),
-	connection: __( 'Connection failed', 'seekfix' ),
-	waf: __( 'Blocked by a firewall', 'seekfix' ),
-	private_host: __( 'Private network', 'seekfix' ),
-	host_rule: __( 'Domain rule', 'seekfix' ),
-	not_found: __( 'Not found on this site', 'seekfix' ),
+	dns: __( 'Domain not found', 'silkrix' ),
+	timeout: __( 'Timed out', 'silkrix' ),
+	ssl: __( 'Certificate error', 'silkrix' ),
+	connection: __( 'Connection failed', 'silkrix' ),
+	waf: __( 'Blocked by a firewall', 'silkrix' ),
+	private_host: __( 'Private network', 'silkrix' ),
+	no_curl: __( 'cURL is not available on this server', 'silkrix' ),
+	host_rule: __( 'Domain rule', 'silkrix' ),
+	not_found: __( 'Not found on this site', 'silkrix' ),
 };
 
 /**
@@ -102,15 +103,15 @@ export function formatDate( date ) {
 export function countText( instances, posts ) {
 	return sprintf(
 		/* translators: 1: "N links", 2: "N posts". */
-		__( '%1$s in %2$s', 'seekfix' ),
+		__( '%1$s in %2$s', 'silkrix' ),
 		sprintf(
 			/* translators: %d: number of links. */
-			_n( '%d link', '%d links', instances, 'seekfix' ),
+			_n( '%d link', '%d links', instances, 'silkrix' ),
 			instances
 		),
 		sprintf(
 			/* translators: %d: number of posts. */
-			_n( '%d post', '%d posts', posts, 'seekfix' ),
+			_n( '%d post', '%d posts', posts, 'silkrix' ),
 			posts
 		)
 	);

@@ -1,13 +1,13 @@
 <?php
 /**
- * Access to the seekfix_instances table.
+ * Access to the silkrix_instances table.
  *
- * @package SeekFix
+ * @package Silkrix
  */
 
-namespace SeekFix\Data;
+namespace Silkrix\Data;
 
-use SeekFix\Installer;
+use Silkrix\Installer;
 
 /**
  * One row per appearance of a URL in a post.
@@ -88,7 +88,7 @@ class InstanceRepository {
 	/**
 	 * Returns all instances of a URL, grouped by post.
 	 *
-	 * @param int $link_id Row ID in seekfix_links.
+	 * @param int $link_id Row ID in silkrix_links.
 	 * @return object[]
 	 */
 	public function for_link( $link_id ) {

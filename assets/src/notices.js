@@ -59,7 +59,7 @@ export function NoticesProvider( { children } ) {
 		<NoticesContext.Provider value={ value }>
 			{ children }
 			<SnackbarList
-				className="seekfix-snackbars"
+				className="silkrix-snackbars"
 				notices={ notices }
 				onRemove={ remove }
 			/>
