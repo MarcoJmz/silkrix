@@ -4,7 +4,7 @@ Tags: broken links, link checker, redirects, 404, seo
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,9 @@ Run a new scan after updating, so every link gets its current status and path. Y
 * First release.
 
 == Upgrade Notice ==
+
+= 0.1.2 =
+Fixes scans that got stuck when several links did not respond.
 
 = 0.1.1 =
 Keeps link anchors when fixing and finds redirects within your own site. Run a new scan after updating.
