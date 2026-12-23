@@ -2,9 +2,9 @@
 Contributors: marcmenez
 Tags: broken links, link checker, redirects, 404, seo
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Silkrix finds the broken links in your posts and pages and lets you fix them fro
 
 1. Silkrix reads your content and collects every link, button and image.
 2. It checks each different URL once, from your server.
-3. A link that fails is checked again later before it is marked as broken, so a site that is down for a moment is not reported.
+3. A link to another site that fails is checked again before it is marked as broken, so a site that is down for a moment is not reported. A link to a page that does not exist on your own site is marked right away.
 
 Results are sorted into **Broken**, **Cannot verify** (the other site blocked the check or did not answer) and **Redirects**. The status of each link shows the path it took, such as `301 → 200`.
 
@@ -110,5 +110,20 @@ The source code, including the unminified JavaScript of the admin screen, is at 
 
 == Changelog ==
 
+= 0.1.1 =
+Run a new scan after updating, so every link gets its current status and path. You may see more redirects than before, because redirects of links to your own site are now found.
+
+* New: redirects of links to your own site are found, such as http to https, a missing trailing slash or `?p=123`.
+* New: `wp silkrix list` lists the links with the IDs that `wp silkrix fix` and `wp silkrix fix-link` need.
+* New: Update to final URL warns when a redirect is temporary (302, 303 or 307).
+* Fixed: Update to final URL keeps the #anchor of each link, and Replace URL shows it in the field.
+* Fixed: a redirect that ends in an error shows its path, such as `301 → 404`, and a link that no longer redirects does not keep its old path.
+* Fixed: a background scan goes on if the server stops it halfway. Before, automatic scans could stop.
+
 = 0.1.0 =
 * First release.
+
+== Upgrade Notice ==
+
+= 0.1.1 =
+Keeps link anchors when fixing and finds redirects within your own site. Run a new scan after updating.

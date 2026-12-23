@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-06T21:47:14+00:00\n"
-"Project-Id-Version: Silkrix – Broken Link Checker & Fixer 0.1.0\n"
+"POT-Creation-Date: 2026-12-23T21:23:06+00:00\n"
+"Project-Id-Version: Silkrix – Broken Link Checker & Fixer 0.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/silkrix\n"
 "X-Domain: silkrix\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -67,7 +67,7 @@ msgid "The checks run on your server. Nothing is sent to an external service. A 
 msgstr ""
 
 #: src/Admin/AdminPage.php:100
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Summary"
 msgstr ""
 
@@ -84,8 +84,8 @@ msgid "\"Cannot verify\" means the other site blocked the check or did not answe
 msgstr ""
 
 #: src/Admin/AdminPage.php:108
-#: assets/build/admin.js:26
 #: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Links"
 msgstr ""
 
@@ -102,7 +102,7 @@ msgid "Before each fix the post gets a revision. Ignore hides a link you do not 
 msgstr ""
 
 #: src/Admin/AdminPage.php:116
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "History"
 msgstr ""
 
@@ -119,7 +119,7 @@ msgid "Fixes older than the period chosen in Settings are removed from the histo
 msgstr ""
 
 #: src/Admin/AdminPage.php:124
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Settings"
 msgstr ""
 
@@ -144,7 +144,7 @@ msgid "This link is not inside a button block."
 msgstr ""
 
 #: src/BlockEditor.php:140
-#: src/FixService.php:607
+#: src/FixService.php:669
 msgid "The new URL is not valid."
 msgstr ""
 
@@ -158,14 +158,14 @@ msgid "This link is no longer in the Silkrix list. Scan the post again."
 msgstr ""
 
 #: src/FixService.php:154
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "This link works again. Do you want to fix it anyway?"
 msgstr ""
 
 #: src/FixService.php:181
 #: src/FixService.php:285
-#: src/FixService.php:342
-#: src/Rest/Controller.php:742
+#: src/FixService.php:341
+#: src/Rest/Controller.php:743
 msgid "This URL is no longer in the Silkrix list."
 msgstr ""
 
@@ -177,40 +177,40 @@ msgstr ""
 msgid "Replace one URL at a time."
 msgstr ""
 
-#: src/FixService.php:317
+#: src/FixService.php:315
 msgid "Two of the selected links in this post end at the same URL. Fix them one at a time."
 msgstr ""
 
-#: src/FixService.php:414
+#: src/FixService.php:421
 #: src/UndoService.php:86
 msgid "The post no longer exists."
 msgstr ""
 
-#: src/FixService.php:441
+#: src/FixService.php:448
 msgid "The link already has that URL. Nothing was changed."
 msgstr ""
 
-#: src/FixService.php:506
+#: src/FixService.php:517
 msgid "The link is no longer in the content."
 msgstr ""
 
-#: src/FixService.php:512
+#: src/FixService.php:523
 msgid "The post changed since the scan and now has more copies of this link. Check it again before fixing."
 msgstr ""
 
-#: src/FixService.php:614
+#: src/FixService.php:676
 msgid "This URL does not redirect, so there is no final URL to use."
 msgstr ""
 
-#: src/FixService.php:620
+#: src/FixService.php:682
 msgid "Unknown fix action."
 msgstr ""
 
-#: src/FixService.php:664
+#: src/FixService.php:726
 msgid "Links inside page builder shortcodes are fixed in the editor."
 msgstr ""
 
-#: src/FixService.php:665
+#: src/FixService.php:727
 msgid "This action is not available for this element."
 msgstr ""
 
@@ -358,7 +358,7 @@ msgid "Redirect"
 msgstr ""
 
 #: assets/build/admin.js:1
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "OK"
 msgstr ""
 
@@ -555,8 +555,8 @@ msgid "Resume"
 msgstr ""
 
 #: assets/build/admin.js:7
-#: assets/build/admin.js:15
-#: assets/build/admin.js:27
+#: assets/build/admin.js:16
+#: assets/build/admin.js:28
 msgid "Cancel"
 msgstr ""
 
@@ -631,23 +631,39 @@ msgid "The new URL is checked in the next scan."
 msgstr ""
 
 #: assets/build/admin.js:10
+msgid "These links point to different #anchors of this page. The new URL replaces all of them."
+msgstr ""
+
+#: assets/build/admin.js:10
+msgid "This redirect is temporary, so its destination may change. Keep the current link if it is an affiliate or tracking link, or if it ends at a login page."
+msgstr ""
+
+#. translators: %d: number of selected rows.
+#: assets/build/admin.js:11
+#, js-format
+msgid "%d of the selected redirects is temporary, so its destination may change. Leave out affiliate and tracking links, and links that end at a login page."
+msgid_plural "%d of the selected redirects are temporary, so their destinations may change. Leave out affiliate and tracking links, and links that end at a login page."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/admin.js:11
 msgid "Nothing to change: these links cannot be fixed from here."
 msgstr ""
 
 #. translators: %s: "N links in M posts".
-#: assets/build/admin.js:11
+#: assets/build/admin.js:12
 #, js-format
 msgid "This changes %s."
 msgstr ""
 
 #. translators: 1: "N links", 2: "N posts".
-#: assets/build/admin.js:12
+#: assets/build/admin.js:13
 #, js-format
 msgid "%1$s in %2$s"
 msgstr ""
 
 #. translators: %d: number of links.
-#: assets/build/admin.js:13
+#: assets/build/admin.js:14
 #, js-format
 msgid "%d link"
 msgid_plural "%d links"
@@ -655,162 +671,162 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of posts.
-#: assets/build/admin.js:14
+#: assets/build/admin.js:15
 #, js-format
 msgid "%d post"
 msgid_plural "%d posts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/build/admin.js:14
+#: assets/build/admin.js:15
 msgid "Each post keeps a revision, and you can undo the change."
 msgstr ""
 
 #. translators: %d: number of links left as they are.
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 #, js-format
 msgid "%d more link stays as it is: it is inside a page builder shortcode, does not support this action, or is in a post you cannot edit."
 msgid_plural "%d more links stay as they are: they are inside page builder shortcodes, do not support this action, or are in posts you cannot edit."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Fix anyway"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Moved"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Moved for now"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "See other"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Bad request"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Login required"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Access denied"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Not found"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Gone"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Too many requests"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Server error"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Bad gateway"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Unavailable"
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/build/admin.js:16
 msgid "Gateway timeout"
 msgstr ""
 
 #. translators: 1: HTTP code, 2: its meaning, like "Not found".
-#: assets/build/admin.js:16
+#: assets/build/admin.js:17
 #, js-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: answer, like "404" or "Timed out".
-#: assets/build/admin.js:17
+#: assets/build/admin.js:18
 #, js-format
 msgid "Last answer from the server: %s."
 msgstr ""
 
 #. translators: 1: redirect code, like "301", 2: final answer.
-#: assets/build/admin.js:18
+#: assets/build/admin.js:19
 #, js-format
 msgid "The link answers %1$s and sends visitors to another address, which answers %2$s."
 msgstr ""
 
 #. translators: 1: number of redirects, 2: redirect codes, like "301, 302", 3: final answer.
-#: assets/build/admin.js:19
+#: assets/build/admin.js:20
 #, js-format
 msgid "The link sends visitors through %1$d other addresses (%2$s). The last one answers %3$s."
 msgstr ""
 
-#: assets/build/admin.js:19
+#: assets/build/admin.js:20
 msgid "Invalid certificate"
 msgstr ""
 
-#: assets/build/admin.js:19
+#: assets/build/admin.js:20
 msgid "Broken:"
 msgstr ""
 
-#: assets/build/admin.js:19
+#: assets/build/admin.js:20
 msgid "the page is missing, confirmed by a second check."
 msgstr ""
 
-#: assets/build/admin.js:19
+#: assets/build/admin.js:20
 msgid "Cannot verify:"
 msgstr ""
 
-#: assets/build/admin.js:19
+#: assets/build/admin.js:20
 msgid "the site blocked the check or did not answer. Open the link to check it by hand."
 msgstr ""
 
-#: assets/build/admin.js:19
+#: assets/build/admin.js:20
 msgid "Redirect:"
 msgstr ""
 
-#: assets/build/admin.js:19
+#: assets/build/admin.js:20
 msgid "the link works, but goes through another address first."
 msgstr ""
 
-#: assets/build/admin.js:19
-#: assets/build/admin.js:25
+#: assets/build/admin.js:20
+#: assets/build/admin.js:26
 msgid "Status"
 msgstr ""
 
-#: assets/build/admin.js:19
+#: assets/build/admin.js:20
 msgid "Result of the last check of each link."
 msgstr ""
 
-#: assets/build/admin.js:19
+#: assets/build/admin.js:20
 msgid "Below, the server answers in order: 301 → 200 means the link was redirected, then the page loaded."
 msgstr ""
 
-#: assets/build/admin.js:19
+#: assets/build/admin.js:20
 msgid "You can also undo it later from the History tab."
 msgstr ""
 
-#: assets/build/admin.js:19
-#: assets/build/admin.js:26
+#: assets/build/admin.js:20
+#: assets/build/admin.js:27
 msgid "Change undone."
 msgstr ""
 
-#: assets/build/admin.js:19
-#: assets/build/admin.js:26
+#: assets/build/admin.js:20
+#: assets/build/admin.js:27
 msgid "Compare revisions"
 msgstr ""
 
 #. translators: %d: number of links fixed.
-#: assets/build/admin.js:20
+#: assets/build/admin.js:21
 #, js-format
 msgid "%d link fixed."
 msgid_plural "%d links fixed."
@@ -818,7 +834,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of URLs.
-#: assets/build/admin.js:21
+#: assets/build/admin.js:22
 #, js-format
 msgid "%d URL works again and was left as is."
 msgid_plural "%d URLs work again and were left as is."
@@ -826,342 +842,342 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of skipped items, 2: reason of the first one.
-#: assets/build/admin.js:22
+#: assets/build/admin.js:23
 #, js-format
 msgid "%1$d skipped: %2$s"
 msgstr ""
 
-#: assets/build/admin.js:22
-#: assets/build/admin.js:26
+#: assets/build/admin.js:23
+#: assets/build/admin.js:27
 msgid "Undo"
 msgstr ""
 
-#: assets/build/admin.js:22
+#: assets/build/admin.js:23
 msgid "Edit post"
 msgstr ""
 
-#: assets/build/admin.js:22
+#: assets/build/admin.js:23
 msgid "Show redirects"
 msgstr ""
 
-#: assets/build/admin.js:22
+#: assets/build/admin.js:23
 msgid "Redirect chain"
 msgstr ""
 
-#: assets/build/admin.js:22
+#: assets/build/admin.js:23
 msgid "Check again now"
 msgstr ""
 
 #. translators: %d: number of URLs.
-#: assets/build/admin.js:23
+#: assets/build/admin.js:24
 #, js-format
 msgid "%d URL checked."
 msgid_plural "%d URLs checked."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/build/admin.js:23
+#: assets/build/admin.js:24
 msgid "Ignore"
 msgstr ""
 
 #. translators: %d: number of URLs.
-#: assets/build/admin.js:24
+#: assets/build/admin.js:25
 #, js-format
 msgid "%d URL ignored."
 msgid_plural "%d URLs ignored."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/build/admin.js:24
+#: assets/build/admin.js:25
 msgid "Stop ignoring"
 msgstr ""
 
 #. translators: %d: number of URLs.
-#: assets/build/admin.js:25
+#: assets/build/admin.js:26
 #, js-format
 msgid "%d URL back in the queue."
 msgid_plural "%d URLs back in the queue."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/build/admin.js:25
+#: assets/build/admin.js:26
 msgid "URL"
 msgstr ""
 
-#: assets/build/admin.js:25
+#: assets/build/admin.js:26
 msgid "Posts"
 msgstr ""
 
 #. translators: %d: number of posts.
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 #, js-format
 msgid "In %d post"
 msgid_plural "In %d posts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Element"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Link text"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Post"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Last checked"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Content type"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Internal or external"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Domain"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Each row is a link in a post. Use the Status filter to see broken links, links that could not be verified, or redirects. Turn on Group by URL to fix every post that uses the same URL at once."
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Use the actions of a row to fix it: remove the link and keep its text, replace the URL, or point a redirect straight to its final address. Every fix saves a revision first and is listed in the History tab, where you can undo it."
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Search URL or link text"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Group by URL"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Reset column widths"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Export CSV"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "No links match these filters. Pending URLs appear here once they are checked."
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Can be undone"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Undone"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Post edited since"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Post deleted"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Revision deleted"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "link removed"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Date"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Fix"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Change"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "By"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Every fix made from the Links tab is listed here, newest first. Undo puts the post back as it was before the fix."
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "A fix can be undone only while the post is exactly as the fix left it. If someone edited the post afterwards, use Compare revisions to restore it by hand, so their changes are not lost."
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "No fixes yet. Links you fix from the Links tab appear here."
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Choose what Silkrix scans, when it scans on its own and who gets an e-mail about new broken links. Changes apply from the next scan."
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "What to scan"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Silkrix checks the links, buttons and images in the content of these types. Menus, widgets, comments and custom fields are not scanned."
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Content types"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Include drafts and posts pending review"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Automatic scans"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Scan all content"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Scans start around 3:00 site time and run in the background with WP-Cron, which needs visits to the site or a server cron job."
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Never"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Every day"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Every week"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "E-mail"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "E-mail me when a scan finds new broken links"
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "One e-mail per scan. Each link is reported once."
 msgstr ""
 
-#: assets/build/admin.js:26
+#: assets/build/admin.js:27
 msgid "Send to"
 msgstr ""
 
 #. translators: %s: the site's admin e-mail address.
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 #, js-format
 msgid "One address per line. Leave it empty to use the site admin address (%s)."
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Fix history"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Keep fixes in the History tab"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Older fixes are deleted once a day and can no longer be undone from Silkrix. The revisions WordPress saved before each fix stay with the post."
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "For 30 days"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "For 90 days"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "For 180 days"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "For 1 year"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Forever"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Domain rules"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Always “cannot verify”"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "One domain per line. Sites that block automated checks. Subdomains are included."
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Never check"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "One domain per line. Links to these domains are not checked or listed."
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Settings saved. They apply from the next scan."
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Some e-mail addresses were not valid and were removed."
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Save settings"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Delete data"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Deletes the scan results and the history of fixes. Your posts and their revisions are not changed, and settings are kept. Fixes made so far can no longer be undone from Silkrix."
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Delete all Silkrix data"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Delete all Silkrix data?"
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "This cannot be undone. A new scan rebuilds the results."
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "All Silkrix data was deleted. Posts were not changed."
 msgstr ""
 
-#: assets/build/admin.js:27
+#: assets/build/admin.js:28
 msgid "Delete"
 msgstr ""

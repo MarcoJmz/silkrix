@@ -3,6 +3,7 @@
 .deployignore
 .distignore
 .editorconfig
+.env
 .eslintignore
 .eslintrc
 .git
