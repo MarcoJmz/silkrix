@@ -11,6 +11,8 @@ use Silkrix\HostRules;
 use Silkrix\Http\WpHttpClient;
 use Silkrix\Installer;
 use Silkrix\InternalResolver;
+use Silkrix\ScanController;
+use Silkrix\Scheduler;
 use Silkrix\UrlNormalizer;
 
 /**
@@ -398,6 +400,131 @@ class CheckerTest extends WP_UnitTestCase {
 
 		$this->assertSame( 1, $saved, 'slow-b answered in the first round; slow-a was not requested.' );
 		$this->assertCount( 1, $this->links->due( gmdate( 'Y-m-d H:i:s', (int) $this->clock->time ), 10 ) );
+	}
+
+	/**
+	 * Unresponsive URLs at the front of the queue do not stop a scan.
+	 *
+	 * Taken from a real site where every step ended with nothing saved: a few
+	 * certificate errors that need three requests, then servers that never
+	 * answer.
+	 *
+	 * @dataProvider budgets
+	 *
+	 * @param int $budget Seconds per batch.
+	 */
+	public function test_unresponsive_urls_do_not_stop_the_queue( $budget ) {
+		$script = array();
+
+		foreach ( array( 'ssl-a', 'ssl-b', 'dead-a', 'dead-b', 'dead-c' ) as $host ) {
+			$this->add( "https://{$host}.test/" );
+			$script[ "https://{$host}.test/" ] = 0 === strpos( $host, 'ssl' )
+				? Silkrix_Test_Http_Client::error( 'ssl' )
+				: Silkrix_Test_Http_Client::error( 'timeout', 10 );
+		}
+
+		for ( $i = 0; $i < 30; $i++ ) {
+			$this->add( "https://ok-{$i}.test/" );
+		}
+
+		$checker = $this->checker( new Silkrix_Test_Http_Client( $script, $this->clock ) );
+		$total   = 0;
+
+		for ( $batch = 0; $batch < 12 && $total < 35; $batch++ ) {
+			$start  = $this->clock->time;
+			$saved  = $checker->run_batch( 25, $budget );
+			$total += $saved;
+
+			$this->assertGreaterThan( 0, $saved, "Batch {$batch} saved nothing." );
+			$this->assertLessThan( ScanController::LOCK_TTL, $this->clock->time - $start );
+		}
+
+		$this->assertSame( 35, $total );
+		$this->assertSame( 'timeout', $this->links->get_by_url( 'https://dead-a.test/' )->error_code );
+		$this->assertSame( 'unverifiable', $this->links->get_by_url( 'https://dead-a.test/' )->status );
+		$this->assertSame( 'ok', $this->links->get_by_url( 'https://ok-29.test/' )->status );
+	}
+
+	/**
+	 * Budgets of a step from the screen and from WP-Cron.
+	 *
+	 * @return array<string, int[]>
+	 */
+	public function budgets() {
+		return array(
+			'screen' => array( ScanController::STEP_BUDGET ),
+			'cron'   => array( Scheduler::STEP_BUDGET ),
+		);
+	}
+
+	/**
+	 * A slow URL left unfinished goes behind the URLs that were waiting.
+	 */
+	public function test_slow_url_goes_to_the_back_of_the_queue() {
+		$slow   = $this->add( 'https://dead.test/' );
+		$quick  = $this->add( 'https://quick.test/' );
+		$script = array(
+			'https://dead.test/'       => Silkrix_Test_Http_Client::error( 'timeout', 10 ),
+			'HEAD https://quick.test/' => Silkrix_Test_Http_Client::response( 405 ),
+		);
+
+		$this->clock->advance( 60 );
+		$this->assertSame( 1, $this->checker( new Silkrix_Test_Http_Client( $script, $this->clock ) )->run_batch( 25, 8 ) );
+		$this->assertSame( 'ok', $this->links->get( $quick )->status );
+
+		$waiting = $this->add( 'https://waiting.test/' );
+		$due     = $this->links->due( gmdate( 'Y-m-d H:i:s', (int) $this->clock->time ), 10 );
+
+		$this->assertSame( array( $waiting, $slow ), array_map( 'intval', wp_list_pluck( $due, 'id' ) ) );
+		$this->assertNull( $this->links->get( $slow )->last_checked_at, 'It has not been checked yet.' );
+	}
+
+	/**
+	 * A URL that is still going after the grace time is saved as a timeout.
+	 */
+	public function test_endless_slow_redirects_end_as_a_timeout() {
+		$id   = $this->add( 'https://crawl.test/' );
+		$slow = Silkrix_Test_Http_Client::response( 302, array( 'location' => 'https://crawl.test/' ) ) + array( 'time' => 9 );
+
+		$start = $this->clock->time;
+		$saved = $this->checker( new Silkrix_Test_Http_Client( array( 'https://crawl.test/' => $slow ), $this->clock ) )->run_batch( 25, 8 );
+
+		$this->assertSame( 1, $saved );
+		$this->assertLessThan( 40, $this->clock->time - $start );
+		$this->assertSame( 'timeout', $this->links->get( $id )->error_code );
+		$this->assertSame( 'unverifiable', $this->links->get( $id )->status );
+	}
+
+	/**
+	 * Results are saved one by one, not at the end of the batch.
+	 */
+	public function test_results_survive_a_batch_that_dies() {
+		$first = $this->add( 'https://first.test/' );
+		$this->add( 'https://second.test/' );
+
+		$client = new class( array() ) extends Silkrix_Test_Http_Client {
+			/**
+			 * Dies on the second request.
+			 *
+			 * @param array $requests Requests.
+			 * @return array
+			 * @throws RuntimeException On the second request.
+			 */
+			public function send( array $requests ) {
+				if ( 1 === $this->rounds ) {
+					throw new RuntimeException( 'Killed' );
+				}
+
+				return parent::send( $requests );
+			}
+		};
+
+		try {
+			$this->checker( $client )->run_batch();
+			$this->fail( 'The batch should have died.' );
+		} catch ( RuntimeException $e ) {
+			$this->assertSame( 'ok', $this->links->get( $first )->status );
+		}
 	}
 
 	/**

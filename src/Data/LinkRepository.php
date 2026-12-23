@@ -123,6 +123,20 @@ class LinkRepository {
 	}
 
 	/**
+	 * Moves a due URL to the back of the queue. It stays due.
+	 *
+	 * @param int    $id  Row ID.
+	 * @param string $now Current UTC time, "Y-m-d H:i:s".
+	 * @return bool
+	 */
+	public function postpone( $id, $now ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
+		return false !== $wpdb->update( Installer::table( 'links' ), array( 'next_check_at' => $now ), array( 'id' => (int) $id ) );
+	}
+
+	/**
 	 * Returns the IDs of broken URLs not yet sent by e-mail.
 	 *
 	 * Only URLs that still appear in some post and are not ignored count.

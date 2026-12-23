@@ -72,14 +72,16 @@ class Silkrix_Test_Http_Client implements HttpClient {
 	 * Builds an error response.
 	 *
 	 * @param string $error Error code.
+	 * @param float  $time  Seconds the answer takes, when the client has a clock.
 	 * @return array<string, mixed>
 	 */
-	public static function error( $error ) {
+	public static function error( $error, $time = 0.0 ) {
 		return array(
 			'code'    => 0,
 			'headers' => array(),
 			'body'    => '',
 			'error'   => $error,
+			'time'    => $time,
 		);
 	}
 
@@ -101,6 +103,10 @@ class Silkrix_Test_Http_Client implements HttpClient {
 		foreach ( $requests as $key => $request ) {
 			$this->requests[]  = $request + array( 'round' => $this->rounds );
 			$responses[ $key ] = $this->next_response( $request );
+
+			if ( $this->clock && ! empty( $responses[ $key ]['time'] ) ) {
+				$this->clock->advance( $responses[ $key ]['time'] );
+			}
 		}
 
 		return $responses;

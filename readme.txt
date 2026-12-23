@@ -110,6 +110,9 @@ The source code, including the unminified JavaScript of the admin screen, is at 
 
 == Changelog ==
 
+= 0.1.2 =
+* Fixed: a scan no longer gets stuck when several links do not respond. Each result is saved right away, and slow links go to the end of the queue.
+
 = 0.1.1 =
 Run a new scan after updating, so every link gets its current status and path. You may see more redirects than before, because redirects of links to your own site are now found.
 

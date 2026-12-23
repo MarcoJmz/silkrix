@@ -44,6 +44,17 @@ class Checker {
 	const HOST_INTERVAL = 1.0;
 
 	/**
+	 * Seconds after which an answer counts as slow.
+	 */
+	const SLOW = 5.0;
+
+	/**
+	 * Extra seconds to finish one URL when a batch would end with nothing
+	 * saved. With the last request, a step stays under ScanController::LOCK_TTL.
+	 */
+	const GRACE = 20;
+
+	/**
 	 * Redirects followed before giving up.
 	 */
 	const MAX_REDIRECTS = 5;
@@ -123,6 +134,8 @@ class Checker {
 	 * Checks the next batch of due URLs.
 	 *
 	 * URLs left unfinished when the budget runs out stay due for the next batch.
+	 * While any URL is due, at least one is saved, even if that takes up to
+	 * GRACE seconds more.
 	 *
 	 * @param int $limit  URLs per batch.
 	 * @param int $budget Seconds available.
@@ -190,23 +203,20 @@ class Checker {
 			$jobs[] = $this->new_job( $link ) + array( 'exists' => InternalResolver::VARIANT === $content );
 		}
 
-		$this->run_jobs( $jobs, $deadline );
+		return $this->run_jobs( $jobs, $deadline, $saved );
+	}
 
-		foreach ( $jobs as $job ) {
-			if ( null === $job['result'] ) {
-				continue;
-			}
-
-			if ( $job['exists'] && self::is_inconclusive( $job ) ) {
-				$this->save( $job['link'], ResponseClassifier::KIND_OK, array() );
-			} else {
-				$this->save( $job['link'], ResponseClassifier::classify( $job['result'] ), $job['result'] );
-			}
-
-			++$saved;
+	/**
+	 * Saves the result of a finished job.
+	 *
+	 * @param array $job Finished job.
+	 */
+	private function save_job( array $job ) {
+		if ( $job['exists'] && self::is_inconclusive( $job ) ) {
+			$this->save( $job['link'], ResponseClassifier::KIND_OK, array() );
+		} else {
+			$this->save( $job['link'], ResponseClassifier::classify( $job['result'] ), $job['result'] );
 		}
-
-		return $saved;
 	}
 
 	/**
@@ -249,6 +259,8 @@ class Checker {
 			'verify_ssl'  => true,
 			'ssl_invalid' => false,
 			'chain'       => array(),
+			'requests'    => 0,
+			'slow'        => false,
 			'result'      => null,
 		);
 	}
@@ -256,32 +268,47 @@ class Checker {
 	/**
 	 * Sends the jobs' requests in rounds of PER_ROUND, one per host per second.
 	 *
-	 * @param array $jobs     Jobs, by reference.
+	 * Each result is saved as soon as it is known, so a request the server
+	 * kills halfway keeps what it did. Jobs with a slow answer wait until the
+	 * others are done, and go to the back of the queue if time runs out.
+	 *
+	 * When time or memory runs out and the batch has saved nothing, one job is
+	 * still taken to its end. Otherwise the next batch would start with the
+	 * same URLs, stop at the same point, and the scan would never move on.
+	 *
+	 * @param array $jobs     Jobs.
 	 * @param float $deadline Unix time to stop at.
+	 * @param int   $saved    Rows this batch has already saved.
+	 * @return int Number of rows saved, those in $saved included.
 	 */
-	private function run_jobs( array &$jobs, $deadline ) {
+	private function run_jobs( array $jobs, $deadline, $saved ) {
 		$last_hit = array();
+		$last_job = null;
 
-		while ( $this->now() < $deadline && ! $this->memory_exhausted() ) {
-			$pending = array_keys(
-				array_filter(
-					$jobs,
-					static function ( $job ) {
-						return null === $job['result'];
-					}
-				)
-			);
+		while ( ! empty( $jobs ) ) {
+			if ( null === $last_job && ( $this->now() >= $deadline || $this->memory_exhausted() ) ) {
+				if ( $saved > 0 ) {
+					break;
+				}
 
-			if ( empty( $pending ) ) {
-				return;
+				$last_job = self::closest_to_done( $jobs );
 			}
 
-			$now      = $this->now();
-			$round    = array();
-			$hosts    = array();
-			$earliest = null;
+			if ( null !== $last_job && $this->now() >= $deadline + self::GRACE ) {
+				$this->finish( $jobs[ $last_job ], 0, 'timeout', array(), '' );
+				$this->save_job( $jobs[ $last_job ] );
+				unset( $jobs[ $last_job ] );
+				++$saved;
+				break;
+			}
 
-			foreach ( $pending as $key ) {
+			$candidates = null === $last_job ? self::fast_first( $jobs ) : array( $last_job );
+			$now        = $this->now();
+			$round      = array();
+			$hosts      = array();
+			$earliest   = null;
+
+			foreach ( $candidates as $key ) {
 				$host  = strtolower( (string) wp_parse_url( $jobs[ $key ]['url'], PHP_URL_HOST ) );
 				$ready = isset( $last_hit[ $host ] ) ? $last_hit[ $host ] + self::HOST_INTERVAL : 0;
 
@@ -323,9 +350,66 @@ class Checker {
 					'error' => 'connection',
 				);
 
+				++$jobs[ $key ]['requests'];
+				$jobs[ $key ]['slow'] = $jobs[ $key ]['slow'] || $sent_at - $now >= self::SLOW;
+
 				$this->advance( $jobs[ $key ], $response );
+
+				if ( null !== $jobs[ $key ]['result'] ) {
+					$this->save_job( $jobs[ $key ] );
+					unset( $jobs[ $key ] );
+					++$saved;
+				}
+			}
+
+			if ( null !== $last_job && ! isset( $jobs[ $last_job ] ) ) {
+				break;
 			}
 		}
+
+		foreach ( $jobs as $job ) {
+			if ( $job['slow'] ) {
+				$this->links->postpone( (int) $job['link']->id, gmdate( 'Y-m-d H:i:s', (int) $this->now() ) );
+			}
+		}
+
+		return $saved;
+	}
+
+	/**
+	 * Keys of the jobs to choose from: the slow ones only when no other is left.
+	 *
+	 * @param array $jobs Unfinished jobs.
+	 * @return array<int|string>
+	 */
+	private static function fast_first( array $jobs ) {
+		$fast = array_filter(
+			$jobs,
+			static function ( $job ) {
+				return ! $job['slow'];
+			}
+		);
+
+		return array_keys( empty( $fast ) ? $jobs : $fast );
+	}
+
+	/**
+	 * Key of the job that probably needs the least time: not slow, and with
+	 * the most requests done.
+	 *
+	 * @param array $jobs Unfinished jobs, at least one.
+	 * @return int|string
+	 */
+	private static function closest_to_done( array $jobs ) {
+		$best = null;
+
+		foreach ( self::fast_first( $jobs ) as $key ) {
+			if ( null === $best || $jobs[ $key ]['requests'] > $jobs[ $best ]['requests'] ) {
+				$best = $key;
+			}
+		}
+
+		return $best;
 	}
 
 	/**
