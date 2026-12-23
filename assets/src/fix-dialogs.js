@@ -41,6 +41,23 @@ const EXPLANATIONS = {
 };
 
 /**
+ * Redirect codes that say the address may change again.
+ */
+const TEMPORARY_CODES = [ 302, 303, 307 ];
+
+/**
+ * Whether any redirect of a row is temporary.
+ *
+ * @param {Object} item Row with redirect_chain.
+ * @return {boolean} Result.
+ */
+function isTemporary( item ) {
+	return ( item.redirect_chain || [] ).some( ( hop ) =>
+		TEMPORARY_CODES.includes( hop.code )
+	);
+}
+
+/**
  * List of redirect hops.
  *
  * @param {Object} props      Props.
@@ -265,6 +282,8 @@ export function FixDialog( { items, byUrl, action, close, onFixed } ) {
 	}
 
 	const nothing = plan.instances === 0;
+	const temporary =
+		action === 'use_final_url' ? items.filter( isTemporary ).length : 0;
 	const needsUrl = action === 'replace_url' && newUrl.trim() === '';
 
 	return (
@@ -296,6 +315,26 @@ export function FixDialog( { items, byUrl, action, close, onFixed } ) {
 
 			{ action === 'use_final_url' && single && (
 				<RedirectChain item={ items[ 0 ] } />
+			) }
+
+			{ temporary > 0 && (
+				<Notice status="warning" isDismissible={ false }>
+					{ single
+						? __(
+								'This redirect is temporary, so its destination may change. Keep the current link if it is an affiliate or tracking link, or if it ends at a login page.',
+								'silkrix'
+							)
+						: sprintf(
+								/* translators: %d: number of selected rows. */
+								_n(
+									'%d of the selected redirects is temporary, so its destination may change. Leave out affiliate and tracking links, and links that end at a login page.',
+									'%d of the selected redirects are temporary, so their destinations may change. Leave out affiliate and tracking links, and links that end at a login page.',
+									temporary,
+									'silkrix'
+								),
+								temporary
+							) }
+				</Notice>
 			) }
 
 			<p>

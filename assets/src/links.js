@@ -439,7 +439,7 @@ export default function LinksTab() {
 			{
 				id: 'redirects',
 				label: __( 'Show redirects', 'silkrix' ),
-				isEligible: ( item ) => item.status === 'redirect',
+				isEligible: ( item ) => item.redirect_chain.length > 0,
 				modalHeader: __( 'Redirect chain', 'silkrix' ),
 				RenderModal: ( { items } ) => (
 					<RedirectChain item={ items[ 0 ] } />

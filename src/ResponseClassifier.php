@@ -133,7 +133,13 @@ class ResponseClassifier {
 		$code        = isset( $result['code'] ) && $result['code'] ? (int) $result['code'] : null;
 		$error       = isset( $result['error'] ) && '' !== $result['error'] ? (string) $result['error'] : null;
 
+		$chain = empty( $result['chain'] ) ? array() : array_slice( $result['chain'], 0, 10 );
+
+		// The path belongs to this check, whatever its answer: a redirect may
+		// end in a 404, and a link that redirected before may not any more.
 		$row = array(
+			'final_url'       => $chain && isset( $result['final_url'] ) ? $result['final_url'] : null,
+			'redirect_chain'  => $chain ? wp_json_encode( $chain ) : null,
 			'http_code'       => $code,
 			'error_code'      => $error,
 			'ssl_invalid'     => empty( $result['ssl_invalid'] ) ? 0 : 1,
@@ -147,8 +153,6 @@ class ResponseClassifier {
 
 				return $row + array(
 					'status'           => $new_status,
-					'final_url'        => self::KIND_REDIRECT === $kind && isset( $result['final_url'] ) ? $result['final_url'] : null,
-					'redirect_chain'   => self::KIND_REDIRECT === $kind ? wp_json_encode( array_slice( $result['chain'], 0, 10 ) ) : null,
 					'fail_count'       => 0,
 					'fail_days'        => 0,
 					'first_failure_at' => null,
@@ -180,7 +184,10 @@ class ResponseClassifier {
 					);
 				}
 
-				// First sighting: keep the current status and confirm shortly.
+				// First sighting: keep the current status and confirm shortly. A link
+				// that is still "redirect" must not offer a final URL that fails.
+				$row['final_url'] = null;
+
 				return $row + array(
 					'status'           => $status,
 					'fail_count'       => 1,

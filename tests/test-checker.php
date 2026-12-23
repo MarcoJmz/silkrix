@@ -146,6 +146,31 @@ class CheckerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A redirect to a 404 is broken and shows its path; a later plain 404 does not.
+	 */
+	public function test_redirect_to_404_keeps_its_path() {
+		$id    = $this->add( 'https://moved.test/a' );
+		$moved = array(
+			'https://moved.test/a' => Silkrix_Test_Http_Client::response( 301, array( 'location' => '/b' ) ),
+			'https://moved.test/b' => Silkrix_Test_Http_Client::response( 404 ),
+		);
+
+		$this->checker( new Silkrix_Test_Http_Client( $moved ) )->check_now( $id );
+		$link = $this->checker( new Silkrix_Test_Http_Client( $moved ) )->check_now( $id );
+
+		$this->assertSame( 'broken', $link->status );
+		$this->assertSame( 'https://moved.test/b', $link->final_url );
+		$this->assertSame( array( 301 ), wp_list_pluck( json_decode( $link->redirect_chain, true ), 'code' ) );
+
+		$gone = new Silkrix_Test_Http_Client( array( 'https://moved.test/a' => Silkrix_Test_Http_Client::response( 404 ) ) );
+		$link = $this->checker( $gone )->check_now( $id );
+
+		$this->assertSame( 'broken', $link->status );
+		$this->assertNull( $link->final_url );
+		$this->assertNull( $link->redirect_chain );
+	}
+
+	/**
 	 * More than 5 redirects stop as a redirect loop (unverifiable).
 	 */
 	public function test_redirect_loop_stops() {

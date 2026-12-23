@@ -208,6 +208,50 @@ class SchedulerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A running scan that lost its next step goes on with the scheduled event.
+	 */
+	public function test_scheduled_event_revives_a_running_scan() {
+		$scheduler = $this->scheduler();
+		$scheduler->run_scheduled();
+		$started = get_option( ScanController::OPTION )['started_at'];
+		wp_clear_scheduled_hook( Scheduler::STEP_HOOK );
+
+		$this->assertFalse( $scheduler->run_scheduled() );
+		$this->assertNotFalse( wp_next_scheduled( Scheduler::STEP_HOOK ) );
+		$this->assertSame( $started, get_option( ScanController::OPTION )['started_at'] );
+	}
+
+	/**
+	 * A step that dies halfway leaves another one queued, after its lock expires.
+	 */
+	public function test_interrupted_step_is_tried_again() {
+		$scan = new class() extends ScanController {
+			/**
+			 * Dies like a step the server kills.
+			 *
+			 * @param int $budget Seconds.
+			 * @throws RuntimeException Always.
+			 */
+			public function step( $budget = self::STEP_BUDGET ) {
+				throw new RuntimeException( 'Killed after ' . (int) $budget );
+			}
+		};
+
+		$scheduler = new Scheduler(
+			static function () use ( $scan ) {
+				return $scan;
+			}
+		);
+
+		try {
+			$scheduler->run_step();
+			$this->fail( 'The step should have died.' );
+		} catch ( RuntimeException $e ) {
+			$this->assertGreaterThan( time() + ScanController::LOCK_TTL, wp_next_scheduled( Scheduler::STEP_HOOK ) );
+		}
+	}
+
+	/**
 	 * Resuming a scan queues a background step.
 	 */
 	public function test_resume_queues_a_step() {
@@ -234,6 +278,7 @@ class SchedulerTest extends WP_UnitTestCase {
 		wp_clear_scheduled_hook( Scheduler::STEP_HOOK );
 		$this->assertSame( ScanController::RUNNING, $scheduler->run_step()['status'] );
 		$this->assertNotFalse( wp_next_scheduled( Scheduler::STEP_HOOK ) );
+		$this->assertLessThanOrEqual( time() + Scheduler::STEP_DELAY, wp_next_scheduled( Scheduler::STEP_HOOK ) );
 
 		$this->clock->advance( 46 );
 		wp_clear_scheduled_hook( Scheduler::STEP_HOOK );

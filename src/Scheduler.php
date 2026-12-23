@@ -44,6 +44,12 @@ class Scheduler {
 	const STEP_DELAY = 30;
 
 	/**
+	 * Seconds until a step that did not finish is tried again. Longer than
+	 * ScanController::LOCK_TTL, so the lock it left has expired.
+	 */
+	const RETRY_DELAY = 300;
+
+	/**
 	 * Time budget of a background step, in seconds.
 	 */
 	const STEP_BUDGET = 20;
@@ -103,14 +109,20 @@ class Scheduler {
 	/**
 	 * SCAN_HOOK: starts a scan unless one is running or paused.
 	 *
-	 * A paused scan stays paused: the user paused it on purpose.
+	 * A paused scan stays paused: the user paused it on purpose. A running
+	 * scan goes on, even if its next step was lost.
 	 *
 	 * @return bool Whether a scan was started.
 	 */
 	public function run_scheduled() {
-		$scan = $this->controller();
+		$scan   = $this->controller();
+		$status = $scan->state()['status'];
 
-		if ( ScanController::IDLE !== $scan->state()['status'] ) {
+		if ( ScanController::RUNNING === $status ) {
+			self::queue_step();
+		}
+
+		if ( ScanController::IDLE !== $status ) {
 			return false;
 		}
 
@@ -122,10 +134,17 @@ class Scheduler {
 	/**
 	 * STEP_HOOK: runs one step and queues the next while the scan runs.
 	 *
+	 * A later step is queued first, because the server may kill this one
+	 * halfway (time limit, memory, restart) and the scan would stop there.
+	 *
 	 * @return array<string, mixed> Progress.
 	 */
 	public function run_step() {
+		self::queue_step( self::RETRY_DELAY );
+
 		$progress = $this->controller()->step( self::STEP_BUDGET );
+
+		wp_clear_scheduled_hook( self::STEP_HOOK );
 
 		if ( ScanController::RUNNING === $progress['status'] ) {
 			self::queue_step();
@@ -136,10 +155,12 @@ class Scheduler {
 
 	/**
 	 * Queues the next background step, unless one is already queued.
+	 *
+	 * @param int $delay Seconds until the step.
 	 */
-	public static function queue_step() {
+	public static function queue_step( $delay = self::STEP_DELAY ) {
 		if ( ! wp_next_scheduled( self::STEP_HOOK ) ) {
-			wp_schedule_single_event( time() + self::STEP_DELAY, self::STEP_HOOK );
+			wp_schedule_single_event( time() + $delay, self::STEP_HOOK );
 		}
 	}
 

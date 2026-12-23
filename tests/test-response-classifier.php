@@ -163,6 +163,64 @@ class ResponseClassifierTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Every answer stores the path of its own check, or clears the old one.
+	 */
+	public function test_failures_store_their_own_path() {
+		$path  = array(
+			'chain'     => array(
+				array(
+					'url'  => 'https://a.test/',
+					'code' => 301,
+				),
+			),
+			'final_url' => 'https://a.test/gone',
+		);
+		$cases = array(
+			'broken'       => array( 'code' => 404 ),
+			'unverifiable' => array( 'code' => 403 ),
+			'ambiguous'    => array( 'error' => 'timeout' ),
+		);
+
+		foreach ( $cases as $name => $result ) {
+			$link = $this->link( array( 'status' => 'broken' ) );
+			$row  = $this->check( $link, $result + $path );
+
+			$this->assertSame( $path['final_url'], $row['final_url'], $name );
+			$this->assertSame( $path['chain'], json_decode( $row['redirect_chain'], true ), $name );
+
+			$row = $this->check( $link, $result );
+
+			$this->assertArrayHasKey( 'final_url', $row, $name );
+			$this->assertNull( $row['final_url'], $name );
+			$this->assertArrayHasKey( 'redirect_chain', $row, $name );
+			$this->assertNull( $row['redirect_chain'], $name );
+		}
+	}
+
+	/**
+	 * While a 404 waits for its confirmation, a redirect offers no final URL.
+	 */
+	public function test_unconfirmed_failure_has_no_final_url() {
+		$row = $this->check(
+			$this->link( array( 'status' => 'redirect' ) ),
+			array(
+				'code'      => 404,
+				'chain'     => array(
+					array(
+						'url'  => 'https://a.test/',
+						'code' => 301,
+					),
+				),
+				'final_url' => 'https://a.test/gone',
+			)
+		);
+
+		$this->assertSame( 'redirect', $row['status'] );
+		$this->assertNull( $row['final_url'] );
+		$this->assertNotNull( $row['redirect_chain'] );
+	}
+
+	/**
 	 * An invalid certificate is flagged whatever the status.
 	 */
 	public function test_ssl_invalid_is_flagged_and_not_hidden() {
