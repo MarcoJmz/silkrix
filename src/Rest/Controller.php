@@ -530,6 +530,7 @@ class Controller {
 				'element'         => (string) $row->element,
 				'shortcode_tag'   => $row->shortcode_tag,
 				'anchor_text'     => (string) $row->anchor_text,
+				'anchor'          => FixService::anchor_of( (string) $row->raw_href ),
 				'post_title'      => '' === (string) $row->post_title ? sprintf( '#%d', $row->post_id ) : html_entity_decode( (string) $row->post_title, ENT_QUOTES, 'UTF-8' ),
 				'post_type'       => (string) $row->post_type,
 				'post_type_label' => $type ? $type->labels->singular_name : (string) $row->post_type,

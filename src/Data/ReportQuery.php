@@ -134,7 +134,7 @@ class ReportQuery {
 			);
 			$rows  = $wpdb->get_results(
 				$wpdb->prepare(
-					'SELECT i.id, i.link_id, i.post_id, i.element, i.shortcode_tag, i.anchor_text, l.url, l.host, l.is_internal, l.status, l.http_code, l.error_code, l.ssl_invalid, l.final_url, l.redirect_chain, l.last_checked_at, l.ignored, p.post_title, p.post_type FROM %i i JOIN %i l ON l.id = i.link_id JOIN %i p ON p.ID = i.post_id WHERE ' . $where . ' ORDER BY ' . $order_sql . ' LIMIT %d OFFSET %d',
+					'SELECT i.id, i.link_id, i.post_id, i.element, i.shortcode_tag, i.anchor_text, i.raw_href, l.url, l.host, l.is_internal, l.status, l.http_code, l.error_code, l.ssl_invalid, l.final_url, l.redirect_chain, l.last_checked_at, l.ignored, p.post_title, p.post_type FROM %i i JOIN %i l ON l.id = i.link_id JOIN %i p ON p.ID = i.post_id WHERE ' . $where . ' ORDER BY ' . $order_sql . ' LIMIT %d OFFSET %d',
 					array_merge( $tables, $args, $limit )
 				)
 			);

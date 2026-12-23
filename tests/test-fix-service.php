@@ -315,6 +315,103 @@ class FixServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Marks the URL of an instance as a redirect to another URL.
+	 *
+	 * @param object $instance  Instance.
+	 * @param string $final_url Final URL.
+	 */
+	private function redirect( $instance, $final_url ) {
+		$this->links->save_check(
+			(int) $instance->link_id,
+			array(
+				'status'    => 'redirect',
+				'final_url' => $final_url,
+			)
+		);
+	}
+
+	/**
+	 * Each link keeps its own #anchor when a redirect is updated, and undo restores it.
+	 */
+	public function test_use_final_url_keeps_anchor() {
+		$original = '<p><a href="https://example.test/old#precios">1</a> <a href="https://example.test/old">2</a> <a href="https://example.test/old#faq">3</a> <a href="https://example.test/old#">4</a></p>';
+		$post_id  = $this->post( $original );
+		$instance = $this->instance( $post_id, 'https://example.test/old#precios' );
+		$service  = $this->service();
+
+		$this->redirect( $instance, 'https://example.test/new' );
+
+		$result = $service->fix_instance( (int) $instance->id, FixService::USE_FINAL_URL );
+		$this->assertIsArray( $result );
+		$this->assertSame( str_replace( 'old#precios', 'new#precios', $original ), $this->content( $post_id ) );
+		$this->assertSame( 'https://example.test/new#precios', $this->actions->get( $result['action_id'] )->new_url );
+
+		$this->assertIsArray( ( new UndoService() )->undo( $result['action_id'] ) );
+		$this->assertSame( $original, $this->content( $post_id ) );
+
+		$summary = $service->fix_link( (int) $instance->link_id, FixService::USE_FINAL_URL );
+		$this->assertSame( 4, $summary['fixed'][0]['instances'] );
+		$this->assertSame(
+			'<p><a href="https://example.test/new#precios">1</a> <a href="https://example.test/new">2</a> <a href="https://example.test/new#faq">3</a> <a href="https://example.test/new">4</a></p>',
+			$this->content( $post_id )
+		);
+		$this->assertSame( 'https://example.test/new', $this->actions->get( $summary['fixed'][0]['action_id'] )->new_url );
+	}
+
+	/**
+	 * An #anchor set by the redirect wins, and a URL typed by the user is written as is.
+	 */
+	public function test_anchor_of_the_new_url_wins() {
+		$post_id  = $this->post( '<p><a href="https://example.test/old#a">Old</a></p>' );
+		$instance = $this->instance( $post_id, 'https://example.test/old#a' );
+		$this->redirect( $instance, 'https://example.test/new#b' );
+
+		$this->assertIsArray( $this->service()->fix_instance( (int) $instance->id, FixService::USE_FINAL_URL ) );
+		$this->assertSame( '<p><a href="https://example.test/new#b">Old</a></p>', $this->content( $post_id ) );
+
+		$instance = $this->instance( $post_id, 'https://example.test/new#b' );
+		$this->assertIsArray( $this->service()->fix_instance( (int) $instance->id, FixService::REPLACE_URL, array( 'new_url' => 'https://example.test/typed' ) ) );
+		$this->assertSame( '<p><a href="https://example.test/typed">Old</a></p>', $this->content( $post_id ) );
+	}
+
+	/**
+	 * A final URL that, with its anchor, equals another selected link is not written.
+	 */
+	public function test_anchor_collision_is_skipped() {
+		$post_id = $this->post( '<p><a href="https://example.test/new">0</a> <a href="https://example.test/old#a">1</a> <a href="https://example.test/new#a">2</a></p>' );
+		$old     = $this->instance( $post_id, 'https://example.test/old#a' );
+		$plain   = $this->instance( $post_id, 'https://example.test/new' );
+		$anchor  = $this->instance( $post_id, 'https://example.test/new#a' );
+		$this->redirect( $old, 'https://example.test/new' );
+		$this->redirect( $anchor, 'https://example.test/end' );
+
+		$summary = $this->service()->fix_instances( array( (int) $old->id, (int) $plain->id, (int) $anchor->id ), FixService::USE_FINAL_URL );
+
+		$this->assertSame( array( 'silkrix_fix_separately' ), wp_list_pluck( $summary['skipped'], 'code' ) );
+		$this->assertSame(
+			'<p><a href="https://example.test/end">0</a> <a href="https://example.test/old#a">1</a> <a href="https://example.test/end#a">2</a></p>',
+			$this->content( $post_id )
+		);
+	}
+
+	/**
+	 * Both replace actions keep target, rel and every other attribute.
+	 */
+	public function test_replace_keeps_target() {
+		$original = '<p><a href="https://example.test/old" target="_blank" rel="noreferrer noopener">1</a></p>'
+			. '<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a target="_blank" class="wp-block-button__link wp-element-button" href="https://example.test/old" rel="noreferrer noopener">2</a></div><!-- /wp:button --></div><!-- /wp:buttons -->';
+
+		foreach ( array( FixService::REPLACE_URL, FixService::USE_FINAL_URL ) as $action ) {
+			$post_id  = $this->post( $original );
+			$instance = $this->instance( $post_id, 'https://example.test/old' );
+			$this->redirect( $instance, 'https://example.test/new' );
+
+			$this->assertIsArray( $this->service()->fix_link( (int) $instance->link_id, $action, array( 'new_url' => 'https://example.test/new' ) ) );
+			$this->assertSame( str_replace( 'example.test/old', 'example.test/new', $original ), $this->content( $post_id ) );
+		}
+	}
+
+	/**
 	 * A post edited after the scan is extracted again before the fix.
 	 */
 	public function test_post_changed_since_scan() {

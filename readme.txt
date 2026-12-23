@@ -95,6 +95,15 @@ The content of the post types you choose in Settings: every public post type exc
 
 A fix changes only the bytes of the link. If saving the post would change anything else, for example because a plugin filters post content on save, Silkrix does not save it and asks you to fix the link in the editor.
 
+== Screenshots ==
+
+1. The Links tab lists each broken link with its status, the element it is in and the post that uses it.
+2. Replace URL changes only the link address. Every fix saves a revision first.
+3. The History tab lists every fix. Undo puts the post back as it was.
+4. The Summary tab counts broken links, links that cannot be verified and redirects.
+5. Redirects show the path each link takes, such as 301 → 200.
+6. Settings: content types, automatic scans, e-mail alerts, fix history and domain rules.
+
 == Development ==
 
 The source code, including the unminified JavaScript of the admin screen, is at [github.com/MarcoJmz/silkrix](https://github.com/MarcoJmz/silkrix). Run `npm install` and `npm run build` to build `assets/build/` from `assets/src/`.

@@ -14,8 +14,9 @@ use Silkrix\Http\WpHttpClient;
 /**
  * Checks the URLs whose next_check_at is due and saves their new status.
  *
- * Internal links are resolved from the database first. Everything else goes
- * over HTTP: HEAD first, GET when HEAD is refused or fails, redirects followed
+ * Internal links written like the site's own address are resolved from the
+ * database. Everything else, other forms of internal links included, goes over
+ * HTTP: HEAD first, GET when HEAD is refused or fails, redirects followed
  * by hand so the full chain is kept, and a retry without SSL verification when
  * the certificate is invalid. ResponseClassifier turns the result into a
  * status.
@@ -178,13 +179,15 @@ class Checker {
 				continue;
 			}
 
-			if ( ! empty( $link->is_internal ) && $this->resolver->resolves( $link->url ) ) {
+			$content = empty( $link->is_internal ) ? InternalResolver::UNKNOWN : $this->resolver->lookup( $link->url );
+
+			if ( InternalResolver::CANONICAL === $content ) {
 				$this->save( $link, ResponseClassifier::KIND_OK, array() );
 				++$saved;
 				continue;
 			}
 
-			$jobs[] = $this->new_job( $link );
+			$jobs[] = $this->new_job( $link ) + array( 'exists' => InternalResolver::VARIANT === $content );
 		}
 
 		$this->run_jobs( $jobs, $deadline );
@@ -194,11 +197,36 @@ class Checker {
 				continue;
 			}
 
-			$this->save( $job['link'], ResponseClassifier::classify( $job['result'] ), $job['result'] );
+			if ( $job['exists'] && self::is_inconclusive( $job ) ) {
+				$this->save( $job['link'], ResponseClassifier::KIND_OK, array() );
+			} else {
+				$this->save( $job['link'], ResponseClassifier::classify( $job['result'] ), $job['result'] );
+			}
+
 			++$saved;
 		}
 
 		return $saved;
+	}
+
+	/**
+	 * Whether the site gave no useful answer about one of its own URLs.
+	 *
+	 * Some servers cannot request themselves, or sit behind a password. The
+	 * content is in the database, so that says nothing about the link. An
+	 * answer from another host, or a redirect loop, does.
+	 *
+	 * @param array $job Finished job.
+	 * @return bool
+	 */
+	private static function is_inconclusive( array $job ) {
+		$result = $job['result'];
+
+		if ( 'too_many_redirects' === $result['error'] || UrlNormalizer::host( $job['url'] ) !== UrlNormalizer::host( $job['link']->url ) ) {
+			return false;
+		}
+
+		return 0 === (int) $result['code'] || ResponseClassifier::KIND_BLOCKED === ResponseClassifier::classify( $result );
 	}
 
 	/**

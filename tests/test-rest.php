@@ -290,6 +290,24 @@ class RestTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Rows and plans carry the #anchor that the checked URL does not have.
+	 */
+	public function test_anchors() {
+		$this->post(
+			'<p><a href="https://example.test/a#precios">A</a> <a href="https://example.test/a">B</a> <a href="https://example.test/a#precios">C</a></p>',
+			array( 'https://example.test/a' => 'broken' )
+		);
+
+		$items = $this->request( 'GET', '/instances' )->get_data();
+		$this->assertSame( array( 'https://example.test/a' ), array_values( array_unique( wp_list_pluck( $items, 'url' ) ) ) );
+		$this->assertEqualsCanonicalizing( array( '#precios', '', '#precios' ), wp_list_pluck( $items, 'anchor' ) );
+
+		$plan = $this->request( 'GET', '/links/' . $items[0]['link_id'] . '/plan', array( 'action' => 'replace_url' ) );
+		$this->assertSame( 200, $plan->get_status() );
+		$this->assertEqualsCanonicalizing( array( '#precios', '' ), $plan->get_data()['anchors'] );
+	}
+
+	/**
 	 * The history lists fixes newest first and tells which can still be undone.
 	 */
 	public function test_history() {

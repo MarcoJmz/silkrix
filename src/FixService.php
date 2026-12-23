@@ -306,11 +306,9 @@ class FixService {
 				}
 
 				// A final URL equal to another selected URL would shift that URL's occurrences.
-				$collides = '' !== $new_url && array_filter(
-					$by_link,
-					static function ( $other ) use ( $new_url ) {
-						return $other[0]->raw_href === $new_url;
-					}
+				$collides = '' !== $new_url && array_intersect(
+					$this->new_urls( $action, $new_url, $instances ),
+					wp_list_pluck( array_merge( ...array_values( $by_link ) ), 'raw_href' )
 				);
 
 				$result = $collides
@@ -333,7 +331,8 @@ class FixService {
 	 *
 	 * @param int    $link_id Row ID in silkrix_links.
 	 * @param string $action  One of the action constants.
-	 * @return array{posts:int,instances:int,skipped:array}|WP_Error
+	 * @return array{posts:int,instances:int,skipped:array,anchors:string[]}|WP_Error
+	 *         `anchors` are the different #anchors of those links, '' for none.
 	 */
 	public function plan_link( $link_id, $action ) {
 		$link = $this->links->get( $link_id );
@@ -342,12 +341,20 @@ class FixService {
 			return new WP_Error( 'silkrix_link_not_in_list', __( 'This URL is no longer in the Silkrix list.', 'silkrix' ), array( 'status' => 404 ) );
 		}
 
-		$plan = $this->plan( $link, $action );
+		$plan    = $this->plan( $link, $action );
+		$anchors = array();
+
+		foreach ( $plan['posts'] as $instances ) {
+			foreach ( $instances as $instance ) {
+				$anchors[] = self::anchor_of( (string) $instance->raw_href );
+			}
+		}
 
 		return array(
 			'posts'     => count( $plan['posts'] ),
 			'instances' => $plan['instances'],
 			'skipped'   => $plan['skipped'],
+			'anchors'   => array_values( array_unique( $anchors ) ),
 		);
 	}
 
@@ -448,13 +455,17 @@ class FixService {
 			return $saved;
 		}
 
+		// One history row per post: with several anchors, it shows the URL they share.
+		$written = $this->new_urls( $action, $new_url, $instances );
+		$logged  = 1 === count( $written ) ? $written[0] : $new_url;
+
 		$action_id = $this->actions->insert(
 			array(
 				'post_id'      => $post_id,
 				'link_id'      => (int) $link->id,
 				'action'       => $action,
 				'old_url'      => (string) $link->url,
-				'new_url'      => '' === $new_url ? null : $new_url,
+				'new_url'      => '' === $logged ? null : $logged,
 				'revision_id'  => $snapshot['revision_id'],
 				'old_content'  => $snapshot['old_content'],
 				'content_hash' => sha1( $saved ),
@@ -582,8 +593,59 @@ class FixService {
 				return $this->editor->remove_button( $content, $raw, $occurrence );
 
 			default:
-				return $this->editor->replace_url( $content, $raw, $occurrence, $new_url, 'image' === $instance->element ? 'img' : 'a' );
+				return $this->editor->replace_url( $content, $raw, $occurrence, $this->url_for( $action, $new_url, $raw ), 'image' === $instance->element ? 'img' : 'a' );
 		}
+	}
+
+	/**
+	 * URL to write in place of one raw value.
+	 *
+	 * URLs are checked without their #anchor, so the final URL of a redirect
+	 * does not carry it. The link keeps its own, as browsers do when they
+	 * follow the redirect, unless the redirect sets another one. A URL typed
+	 * by the user is written as is.
+	 *
+	 * @param string $action  Action.
+	 * @param string $new_url New URL for replace actions.
+	 * @param string $raw     Raw value being replaced.
+	 * @return string
+	 */
+	private function url_for( $action, $new_url, $raw ) {
+		if ( self::USE_FINAL_URL !== $action || false !== strpos( $new_url, '#' ) ) {
+			return $new_url;
+		}
+
+		return $new_url . self::anchor_of( $raw );
+	}
+
+	/**
+	 * The #anchor of a raw value, or '' when it has none.
+	 *
+	 * @param string $raw Raw value of a link.
+	 * @return string
+	 */
+	public static function anchor_of( $raw ) {
+		$anchor = strstr( trim( $raw ), '#' );
+
+		return false === $anchor || '#' === $anchor ? '' : $anchor;
+	}
+
+	/**
+	 * Different URLs a fix writes for some instances of one URL.
+	 *
+	 * @param string   $action    Action.
+	 * @param string   $new_url   New URL for replace actions.
+	 * @param object[] $instances Instances.
+	 * @return string[]
+	 */
+	private function new_urls( $action, $new_url, array $instances ) {
+		$urls = array();
+
+		foreach ( $instances as $instance ) {
+			$urls[] = $this->url_for( $action, $new_url, (string) $instance->raw_href );
+		}
+
+		return array_values( array_unique( $urls ) );
 	}
 
 	/**

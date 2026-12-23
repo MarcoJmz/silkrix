@@ -177,6 +177,24 @@ async function runFix( items, byUrl, action, args, plan ) {
 }
 
 /**
+ * Different #anchors of the links to fix, '' for a link without one.
+ *
+ * The URL of a row has no anchor, because URLs are checked without it.
+ *
+ * @param {Object[]} items Rows.
+ * @param {boolean}  byUrl Whether the rows are URLs.
+ * @param {Object}   plan  State from usePlan().
+ * @return {string[]} Anchors, like "#prices".
+ */
+function anchorsOf( items, byUrl, plan ) {
+	const all = byUrl
+		? ( plan.plans || [] ).flatMap( ( entry ) => entry.anchors )
+		: items.map( ( item ) => item.anchor );
+
+	return [ ...new Set( all ) ];
+}
+
+/**
  * Confirmation dialog for one fix action, used as a DataViews RenderModal.
  *
  * @param {Object}   props         Props.
@@ -190,9 +208,14 @@ async function runFix( items, byUrl, action, args, plan ) {
 export function FixDialog( { items, byUrl, action, close, onFixed } ) {
 	const plan = usePlan( items, byUrl, action );
 	const single = items.length === 1;
-	const [ newUrl, setNewUrl ] = useState(
-		action === 'replace_url' && single ? items[ 0 ].url : ''
-	);
+	const anchors = anchorsOf( items, byUrl, plan );
+	// Null until the user types: the anchors of a whole URL come with the plan.
+	const [ typedUrl, setNewUrl ] = useState( null );
+	const currentUrl =
+		action === 'replace_url' && single
+			? items[ 0 ].url + ( anchors.length === 1 ? anchors[ 0 ] : '' )
+			: '';
+	const newUrl = typedUrl ?? currentUrl;
 	const [ busy, setBusy ] = useState( false );
 	const [ error, setError ] = useState( null );
 	const [ worksAgain, setWorksAgain ] = useState( false );
@@ -260,6 +283,15 @@ export function FixDialog( { items, byUrl, action, close, onFixed } ) {
 						'silkrix'
 					) }
 				/>
+			) }
+
+			{ action === 'replace_url' && anchors.length > 1 && (
+				<Notice status="warning" isDismissible={ false }>
+					{ __(
+						'These links point to different #anchors of this page. The new URL replaces all of them.',
+						'silkrix'
+					) }
+				</Notice>
 			) }
 
 			{ action === 'use_final_url' && single && (

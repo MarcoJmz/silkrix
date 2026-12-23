@@ -265,6 +265,58 @@ class CheckerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Other forms of an internal address are requested, so their redirect is found.
+	 */
+	public function test_internal_redirects_are_found() {
+		$this->set_permalink_structure( '/%postname%/' );
+		$post_id   = self::factory()->post->create( array( 'post_name' => 'destino' ) );
+		$permalink = get_permalink( $post_id );
+		$other     = array(
+			'http'  => 'https',
+			'https' => 'http',
+		);
+		$forms     = array(
+			set_url_scheme( $permalink, $other[ wp_parse_url( $permalink, PHP_URL_SCHEME ) ] ),
+			untrailingslashit( $permalink ),
+			home_url( '/?p=' . $post_id ),
+		);
+
+		foreach ( $forms as $url ) {
+			$id     = $this->add( $url );
+			$client = new Silkrix_Test_Http_Client( array( $url => Silkrix_Test_Http_Client::response( 301, array( 'location' => $permalink ) ) ) );
+			$link   = $this->checker( $client )->check_now( $id );
+
+			$this->assertSame( 'redirect', $link->status, $url );
+			$this->assertSame( $permalink, $link->final_url, $url );
+		}
+	}
+
+	/**
+	 * A site that cannot request itself, or has a password, does not turn existing content into a problem.
+	 */
+	public function test_internal_variant_without_useful_answer_is_ok() {
+		$this->set_permalink_structure( '/%postname%/' );
+		$url = untrailingslashit( get_permalink( self::factory()->post->create( array( 'post_name' => 'destino' ) ) ) );
+		$id  = $this->add( $url );
+
+		$answers = array(
+			'ok'           => array(
+				Silkrix_Test_Http_Client::response( 401 ),
+				Silkrix_Test_Http_Client::error( 'timeout' ),
+				Silkrix_Test_Http_Client::error( 'dns' ),
+			),
+			'unverifiable' => array( Silkrix_Test_Http_Client::response( 301, array( 'location' => $url ) ) ),
+		);
+
+		foreach ( $answers as $status => $responses ) {
+			foreach ( $responses as $response ) {
+				$link = $this->checker( new Silkrix_Test_Http_Client( array( $url => $response ) ) )->check_now( $id );
+				$this->assertSame( $status, $link->status );
+			}
+		}
+	}
+
+	/**
 	 * An unresolved internal link is requested; its 404 is broken at once.
 	 */
 	public function test_unresolved_internal_404_is_broken_at_once() {
@@ -372,6 +424,14 @@ class CheckerTest extends WP_UnitTestCase {
 		$this->assertFalse( $resolver->resolves( $uploads['baseurl'] . '/../wp-config.php' ) );
 		$this->assertFalse( $resolver->resolves( home_url( '/category/otra/' ) ) );
 		$this->assertFalse( $resolver->resolves( home_url( '/?p=' . $draft ) ) );
+
+		$this->assertSame( InternalResolver::VARIANT, $resolver->lookup( untrailingslashit( get_permalink( $post ) ) ) );
+		$this->assertSame( InternalResolver::VARIANT, $resolver->lookup( untrailingslashit( get_category_link( $category ) ) ) );
+		$this->assertSame( InternalResolver::VARIANT, $resolver->lookup( home_url( '/category/noticias/page/2' ) ) );
+		$this->assertSame( InternalResolver::UNKNOWN, $resolver->lookup( home_url( '/no-existe/' ) ) );
+
+		$accented = self::factory()->post->create( array( 'post_title' => 'こんにちは' ) );
+		$this->assertTrue( $resolver->resolves( rawurldecode( get_permalink( $accented ) ) ), 'Encoding is not another address.' );
 
 		wp_delete_file( $uploads['basedir'] . '/2026/11/silkrix-test.pdf' );
 	}
