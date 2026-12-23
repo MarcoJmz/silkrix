@@ -8,6 +8,7 @@
 namespace Silkrix;
 
 use Silkrix\Data\LinkRepository;
+use Silkrix\Data\ReportQuery;
 use WP_CLI;
 
 // phpcs:disable Generic.CodeAnalysis.UnusedFunctionParameter -- WP-CLI passes ( $args, $assoc_args ) to every command.
@@ -16,6 +17,195 @@ use WP_CLI;
  * Scan and check links from the command line.
  */
 class Cli {
+
+	/**
+	 * Rows read at a time by list.
+	 */
+	const LIST_PAGE = 1000;
+
+	/**
+	 * Lists the checked links, with the IDs that fix and fix-link need.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--status=<status>]
+	 * : Statuses, separated by commas: broken, unverifiable, redirect, ok, or all of them with "all". "ignored" lists the ignored links and goes alone.
+	 * ---
+	 * default: broken
+	 * ---
+	 *
+	 * [--by-url]
+	 * : One row per URL, for fix-link, instead of one per link in a post, for fix.
+	 *
+	 * [--post-type=<post-type>]
+	 * : Post types, separated by commas.
+	 *
+	 * [--element=<element>]
+	 * : Elements, separated by commas: link, button, image, shortcode.
+	 *
+	 * [--host=<host>]
+	 * : Only URLs of this domain.
+	 *
+	 * [--scope=<scope>]
+	 * : Only links to this site, or only links to other sites.
+	 * ---
+	 * options:
+	 *   - internal
+	 *   - external
+	 * ---
+	 *
+	 * [--search=<text>]
+	 * : Text in the URL or in the link text.
+	 *
+	 * [--limit=<limit>]
+	 * : Maximum rows. All of them by default.
+	 *
+	 * [--fields=<fields>]
+	 * : Columns, separated by commas.
+	 *
+	 * [--format=<format>]
+	 * : Output format. "ids" prints instance IDs, or link IDs with --by-url.
+	 * ---
+	 * default: table
+	 * options:
+	 *   - table
+	 *   - csv
+	 *   - json
+	 *   - yaml
+	 *   - ids
+	 *   - count
+	 * ---
+	 *
+	 * ## AVAILABLE FIELDS
+	 *
+	 * Default fields: id, link_id, status, path, url, final_url, element, post_id.
+	 * With --by-url: link_id, status, path, url, final_url, posts, instances.
+	 *
+	 * "path" is what the server answered, in order, like "301 > 404".
+	 *
+	 * Also: host, http_code, error_code, ssl_invalid, last_checked_at and,
+	 * without --by-url, raw_href, anchor_text, post_title, post_type.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     # Broken links, one row per link in a post.
+	 *     wp silkrix list
+	 *
+	 *     # Redirects, one row per URL.
+	 *     wp silkrix list --status=redirect --by-url
+	 *
+	 *     # Export every link to other sites.
+	 *     wp silkrix list --status=all --scope=external --format=csv
+	 *
+	 * @subcommand list
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function list_links( $args, $assoc_args ) {
+		$by_url  = (bool) WP_CLI\Utils\get_flag_value( $assoc_args, 'by-url', false );
+		$format  = (string) WP_CLI\Utils\get_flag_value( $assoc_args, 'format', 'table' );
+		$limit   = max( 0, (int) WP_CLI\Utils\get_flag_value( $assoc_args, 'limit', 0 ) );
+		$filters = self::list_filters( $assoc_args );
+
+		if ( is_wp_error( $filters ) ) {
+			WP_CLI::error( $filters->get_error_message() );
+		}
+
+		$rows = self::list_rows( $filters, $by_url, $limit );
+
+		if ( 'count' === $format ) {
+			WP_CLI::line( (string) count( $rows ) );
+			return;
+		}
+
+		if ( 'ids' === $format ) {
+			WP_CLI::line( implode( ' ', wp_list_pluck( $rows, $by_url ? 'link_id' : 'id' ) ) );
+			return;
+		}
+
+		$fields = $by_url
+			? array( 'link_id', 'status', 'path', 'url', 'final_url', 'posts', 'instances' )
+			: array( 'id', 'link_id', 'status', 'path', 'url', 'final_url', 'element', 'post_id' );
+
+		WP_CLI\Utils\format_items( $format, $rows, WP_CLI\Utils\get_flag_value( $assoc_args, 'fields', $fields ) );
+	}
+
+	/**
+	 * Reads the filters of list. An unknown value is an error: ReportQuery
+	 * would drop it and list more than the user asked for.
+	 *
+	 * Static, so WP-CLI does not offer it as a command.
+	 *
+	 * @param array $assoc_args Named arguments.
+	 * @return array<string, mixed>|\WP_Error Filters for ReportQuery::query().
+	 */
+	public static function list_filters( array $assoc_args ) {
+		$lists = array();
+		$known = array(
+			'status'    => array_merge( ReportQuery::STATUSES, array( 'ignored', 'all' ) ),
+			'element'   => ReportQuery::ELEMENTS,
+			'post-type' => get_post_types(),
+		);
+
+		$assoc_args += array( 'status' => 'broken' );
+
+		foreach ( $known as $name => $allowed ) {
+			$lists[ $name ] = isset( $assoc_args[ $name ] ) ? wp_parse_list( $assoc_args[ $name ] ) : array();
+			$unknown        = array_diff( $lists[ $name ], $allowed );
+
+			if ( $unknown || ( isset( $assoc_args[ $name ] ) && ! $lists[ $name ] ) ) {
+				return new \WP_Error( 'silkrix_invalid_filter', sprintf( 'Invalid --%1$s: "%2$s". Use: %3$s.', $name, implode( ', ', $unknown ), implode( ', ', $allowed ) ) );
+			}
+		}
+
+		if ( in_array( 'ignored', $lists['status'], true ) && count( $lists['status'] ) > 1 ) {
+			return new \WP_Error( 'silkrix_invalid_filter', 'The "ignored" status cannot be combined with others.' );
+		}
+
+		return array(
+			'status'    => in_array( 'all', $lists['status'], true ) ? ReportQuery::STATUSES : $lists['status'],
+			'element'   => $lists['element'],
+			'post_type' => $lists['post-type'],
+			'host'      => isset( $assoc_args['host'] ) ? (string) $assoc_args['host'] : '',
+			'internal'  => isset( $assoc_args['scope'] ) ? (string) $assoc_args['scope'] : '',
+			'search'    => isset( $assoc_args['search'] ) ? (string) $assoc_args['search'] : '',
+		);
+	}
+
+	/**
+	 * Rows of list, with their path.
+	 *
+	 * Static, so WP-CLI does not offer it as a command.
+	 *
+	 * @param array<string, mixed> $filters Filters for ReportQuery::query().
+	 * @param bool                 $by_url  One row per URL.
+	 * @param int                  $limit   Maximum rows; 0 for all.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function list_rows( array $filters, $by_url, $limit = 0 ) {
+		$query = new ReportQuery();
+		$rows  = array();
+		$page  = 1;
+
+		do {
+			$found = $query->query( $filters, $by_url, $page, self::LIST_PAGE )['rows'];
+
+			foreach ( $found as $row ) {
+				$row         = (array) $row;
+				$chain       = empty( $row['redirect_chain'] ) ? array() : (array) json_decode( $row['redirect_chain'], true );
+				$steps       = wp_list_pluck( $chain, 'code' );
+				$steps[]     = $row['http_code'] ? $row['http_code'] : $row['error_code'];
+				$row['path'] = implode( ' > ', array_filter( $steps ) );
+				$rows[]      = $row;
+			}
+
+			$more = count( $found ) === self::LIST_PAGE && ( 0 === $limit || count( $rows ) < $limit );
+			++$page;
+		} while ( $more );
+
+		return $limit > 0 ? array_slice( $rows, 0, $limit ) : $rows;
+	}
 
 	/**
 	 * Extracts the links of every scannable post.
@@ -112,7 +302,7 @@ class Cli {
 	 * ## OPTIONS
 	 *
 	 * <instance-id>
-	 * : Row ID in the instances table.
+	 * : Column "id" of "wp silkrix list".
 	 *
 	 * --action=<action>
 	 * : What to do.
@@ -153,7 +343,7 @@ class Cli {
 	 * ## OPTIONS
 	 *
 	 * <link-id>
-	 * : Row ID in the links table.
+	 * : Column "link_id" of "wp silkrix list".
 	 *
 	 * --action=<action>
 	 * : What to do.

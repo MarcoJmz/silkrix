@@ -53,7 +53,7 @@ Filter by status, content type, domain, or internal and external links, search b
 
 = WP-CLI =
 
-`wp silkrix index`, `wp silkrix check`, `wp silkrix status`, `wp silkrix fix`, `wp silkrix undo` and more. Run `wp help silkrix` for the full list.
+`wp silkrix index`, `wp silkrix check`, `wp silkrix status`, `wp silkrix list`, `wp silkrix fix`, `wp silkrix undo` and more. Run `wp help silkrix` for the full list.
 
 == Privacy ==
 
